@@ -144,8 +144,14 @@ export default async function ListingPage({ params }) {
               <span className="text-base font-normal text-muted">/মাস</span>
             </p>
             <p className="text-sm text-muted">
-              {[listing.serviceCharge ? `মাসিক চার্জ ${formatMoney(listing.serviceCharge)}` : null, listing.advanceMonths ? `অগ্রিম ${toBanglaNumber(listing.advanceMonths)} মাসের` : null].filter(Boolean).join(" · ")}
+              {[listing.serviceCharge ? `${listing.unitType === "Shop" ? "সার্ভিস চার্জ" : "মাসিক চার্জ"} ${formatMoney(listing.serviceCharge)}` : null, listing.advanceMonths ? `অগ্রিম ${toBanglaNumber(listing.advanceMonths)} মাসের` : null].filter(Boolean).join(" · ")}
             </p>
+            {/* দোকানের পজিশন মানি (সালামি) — মালিক যেভাবে দেখাতে চেয়েছেন */}
+            {(listing.positionNegotiable || listing.positionMoney != null) && (
+              <p data-listing-position className="text-sm font-semibold">
+                পজিশন মানি (সালামি): {listing.positionNegotiable ? "আলোচনা সাপেক্ষে" : formatMoney(listing.positionMoney)}
+              </p>
+            )}
             {/* আগ্রহ — বড় হলে গোল করে; কম হলে Server পাঠায় না */}
             {(listing.seenBy || listing.contactedBy) && (
               <p data-interest className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-success-foreground">

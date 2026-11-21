@@ -130,6 +130,7 @@ const ReportBoard = ({ properties, initialHouse }) => {
       blank,
       ["Profit and loss"],
       ...summary.incomeBreakdown.map(({ label, amount }) => ["Income", label, amount]),
+      ...(summary.positionIncome > 0 ? [["Income", "Position money", summary.positionIncome]] : []),
       ["Income", "Total", summary.income],
       ...summary.byCategory.map(({ category, amount }) => ["Expense", category, -amount]),
       ["Expense", "Total", -summary.expenses],
@@ -139,6 +140,13 @@ const ReportBoard = ({ properties, initialHouse }) => {
       ["Advance held", summary.advanceHeld],
       ["Advance received in period", summary.advanceReceived],
       ["Advance refunded in period", summary.advanceRefunded],
+      ...(summary.hasMarket
+        ? [
+            ["Security held (refundable)", summary.securityHeld],
+            ["Security received in period", summary.securityReceived],
+            ["Security returned in period", summary.securityReturned],
+          ]
+        : []),
       blank,
       ["Month", "Income", "Expenses", "Profit"],
       ...report.monthly.map((row) => [monthLabel(row.month), row.income, row.expenses, row.profit]),

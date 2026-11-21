@@ -122,6 +122,8 @@ const ReportView = forwardRef(({ report }, ref) => {
             {summary.incomeBreakdown.map(({ kind, label, amount }) => (
               <Line key={kind} label={label} value={formatMoney(amount)} indent />
             ))}
+            {/* মার্কেট — পজিশন মানি ফেরতযোগ্য নয়, তাই আয় */}
+            {summary.positionIncome > 0 && <Line label="পজিশন মানি (সালামি)" value={formatMoney(summary.positionIncome)} indent />}
             <Line label="মোট আয়" value={formatMoney(summary.income)} strong />
           </dl>
           <dl className="flex flex-col gap-1.5 border-t border-border pt-3">
@@ -145,9 +147,17 @@ const ReportView = forwardRef(({ report }, ref) => {
         <Section title="আলাদা হিসাব" note="এগুলো আয় নয়, তবে জানা দরকার">
           <dl className="flex flex-col gap-2">
             <Line label="এখন বকেয়া" value={formatMoney(summary.dueNow)} tone={summary.dueNow > 0 ? "text-danger" : ""} />
-            <Line label="হাতে থাকা Advance" value={formatMoney(summary.advanceHeld)} />
-            <Line label="এই সময়ে Advance পেয়েছেন" value={formatMoney(summary.advanceReceived)} />
-            <Line label="এই সময়ে Advance ফেরত" value={formatMoney(summary.advanceRefunded)} />
+            <Line label={`হাতে থাকা ${summary.hasMarket ? "অগ্রিম ভাড়া" : "Advance"}`} value={formatMoney(summary.advanceHeld)} />
+            <Line label={`এই সময়ে ${summary.hasMarket ? "অগ্রিম ভাড়া" : "Advance"} পেয়েছেন`} value={formatMoney(summary.advanceReceived)} />
+            <Line label={`এই সময়ে ${summary.hasMarket ? "অগ্রিম ভাড়া" : "Advance"} ফেরত`} value={formatMoney(summary.advanceRefunded)} />
+            {/* সিকিউরিটি — ফেরতযোগ্য জমা, লাভে নেই */}
+            {summary.hasMarket && (
+              <>
+                <Line label="হাতে থাকা সিকিউরিটি (ফেরতযোগ্য)" value={formatMoney(summary.securityHeld)} />
+                <Line label="এই সময়ে সিকিউরিটি পেয়েছেন" value={formatMoney(summary.securityReceived)} />
+                <Line label="এই সময়ে সিকিউরিটি ফেরত" value={formatMoney(summary.securityReturned)} />
+              </>
+            )}
             <Line label="ভাড়ার রসিদ" value={`${toBanglaNumber(summary.receipts)}টি`} />
           </dl>
         </Section>

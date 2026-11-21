@@ -155,7 +155,8 @@ const startValues = (listing, unit, profile, choices, terms) =>
     : {
         photos: choices.slice(0, MAX_PHOTOS).map(({ publicId }) => publicId),
         description: autoDescription(unit, terms),
-        serviceCharge: chargesTotal(terms) ? String(chargesTotal(terms)) : "",
+        // মার্কেটের দোকানে দোকানের নিজের সার্ভিস চার্জ
+        serviceCharge: unit.property?.kind === "market" ? (unit.serviceCharge > 0 ? String(unit.serviceCharge) : "") : chargesTotal(terms) ? String(chargesTotal(terms)) : "",
         advanceMonths: terms?.advanceMonths ? String(terms.advanceMonths) : "",
         contactName: profile?.name ?? "",
         contactPhone: profile?.phone || unit.property?.receiptPhone || "",
@@ -221,6 +222,10 @@ const ListingForm = ({ unit, listing, profile, settings, onClose }) => {
   const [unitPhotos, setUnitPhotos] = useState(unit.photos ?? []);
   const choices = [...unitPhotos, ...(property.photos ?? [])];
   const [values, setValues] = useState(() => startValues(listing, unit, profile, choices, terms));
+  // মার্কেটের দোকান — পজিশন মানি (সালামি) দেখাবেন কত, নাকি "আলোচনা সাপেক্ষে"
+  const isShop = property.kind === "market";
+  const [positionMode, setPositionMode] = useState(() => (listing ? (listing.positionNegotiable ? "negotiable" : listing.positionMoney != null ? "amount" : "") : "negotiable"));
+  const [positionMoney, setPositionMoney] = useState(listing?.positionMoney != null ? String(listing.positionMoney) : "");
   // ভাড়া — না থাকলে লিখতে হয়, থাকলে "বদলান" চাপলে; ফ্ল্যাটেও সেভ হয়
   const [rent, setRent] = useState(unit.rent > 0 ? String(unit.rent) : "");
   const [isEditingRent, setIsEditingRent] = useState(!(unit.rent > 0));
@@ -320,7 +325,13 @@ const ListingForm = ({ unit, listing, profile, settings, onClose }) => {
     if (!/^01[3-9]\d{8}$/.test(values.contactPhone)) return toast.error("সঠিক মোবাইল নম্বর দিন");
     if (Boolean(values.callFrom) !== Boolean(values.callTo)) return toast.error("কল করার সময়ের শুরু ও শেষ দুটোই দিন");
     if (values.altPhone && !/^01[3-9]\d{8}$/.test(values.altPhone)) return toast.error("আরেকটি নম্বর সঠিক নয়");
-    const body = { ...values, serviceCharge: values.serviceCharge || null, advanceMonths: values.advanceMonths || null };
+    if (isShop && positionMode === "amount" && !positionMoney) return toast.error("পজিশন মানির অঙ্ক লিখুন, অথবা আলোচনা সাপেক্ষে বাছুন");
+    const body = {
+      ...values,
+      serviceCharge: values.serviceCharge || null,
+      advanceMonths: values.advanceMonths || null,
+      ...(isShop ? { positionNegotiable: positionMode === "negotiable", positionMoney: positionMode === "amount" ? positionMoney : null } : {}),
+    };
     try {
       setIsSavingUnit(true);
       // আগে বাড়ির লোকেশন, তারপর ফ্ল্যাট — ভাড়া ও নতুন ছবি; শেষে বিজ্ঞাপন সেগুলো পায়
@@ -486,9 +497,27 @@ const ListingForm = ({ unit, listing, profile, settings, onClose }) => {
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input id="listingService" inputMode="numeric" label="মাসিক চার্জ, মোট (ঐচ্ছিক)" placeholder="৳" value={values.serviceCharge} onChange={change("serviceCharge", digits)} />
+        <Input id="listingService" inputMode="numeric" label={isShop ? "সার্ভিস চার্জ (ঐচ্ছিক)" : "মাসিক চার্জ, মোট (ঐচ্ছিক)"} placeholder="৳" value={values.serviceCharge} onChange={change("serviceCharge", digits)} />
         <Input id="listingAdvance" inputMode="numeric" label="অগ্রিম কত মাসের (ঐচ্ছিক)" value={values.advanceMonths} onChange={change("advanceMonths", (value) => digits(value).slice(0, 2))} />
       </div>
+      {isShop && (
+        <div data-listing-position className="grid gap-4 sm:grid-cols-2">
+          <Select
+            id="listingPositionMode"
+            label="পজিশন মানি (সালামি)"
+            options={[
+              { value: "negotiable", label: "আলোচনা সাপেক্ষে" },
+              { value: "amount", label: "অঙ্ক দেখাব" },
+              { value: "", label: "বিজ্ঞাপনে দেখাব না" },
+            ]}
+            value={positionMode}
+            onChange={(e) => setPositionMode(e.target.value)}
+          />
+          {positionMode === "amount" && (
+            <Input id="listingPosition" inputMode="numeric" label="পজিশন মানি (৳)" placeholder="যেমন: 500000" value={positionMoney} onChange={(e) => setPositionMoney(digits(e.target.value))} />
+          )}
+        </div>
+      )}
       {isPrefilled && <p data-prefilled className="-mt-3 text-xs text-muted">ফ্ল্যাট ও বাড়ির ফর্ম সেটিং থেকে বসানো। দরকার হলে বদলান।</p>}
 
       <section className="flex flex-col gap-3 border-t border-border pt-4">

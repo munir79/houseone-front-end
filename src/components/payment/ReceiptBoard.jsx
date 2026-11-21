@@ -42,7 +42,7 @@ const PERIODS = { current: "এই মাস", last: "গত মাস", older: 
 const SEARCH_DELAY_MS = 350;
 
 // কোন বাবদ — ভাড়া হলে কোন মাসের
-const purposeOf = (row) => (row.kind === "Refund" ? "Advance ফেরত" : isDeposit(row.kind) ? depositName(row) : `${monthLabel(row.month)} ভাড়া`);
+const purposeOf = (row) => (row.kind === "Refund" ? row.purpose || "Advance ফেরত" : isDeposit(row.kind) ? depositName(row) : `${monthLabel(row.month)} ভাড়া`);
 
 // স্লিপ পাঠানো হয়েছে কি না — লেখা নয়, বোতাম; চাপলে রসিদ খোলে, পাঠানো হয় রসিদ দেখে
 const SlipButton = ({ row, onOpen }) => {

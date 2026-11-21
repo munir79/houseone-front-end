@@ -5,6 +5,7 @@ import { BarChart3, CheckCircle2, CircleAlert, PiggyBank, Plus, ReceiptText, Tre
 import HouseStats from "./HouseStats";
 import CollectionChart from "@/components/dashboard/CollectionChart";
 import LeavingSoon from "@/components/dashboard/LeavingSoon";
+import FloorBreakdown from "@/components/market/FloorBreakdown";
 import MarketAlerts from "@/components/market/MarketAlerts";
 import PageHero from "@/components/dashboard/PageHero";
 import RecentReceipts from "@/components/dashboard/RecentReceipts";
@@ -108,6 +109,7 @@ const PropertyOverview = ({ property, badge, menu, onAddAsset }) => {
               </LinkButton>
             </Card>
           )}
+          {isMarket && <FloorBreakdown units={units} propertyId={id} />}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
