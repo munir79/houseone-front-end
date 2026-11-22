@@ -7,7 +7,7 @@ import { ArrowLeft, Building2, Headset } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { dashboardItem, hasMembersOf, isNavActive, isSharedProperty, outsideNav, propertyNav, propertyPath } from "@/lib/navigation";
+import { dashboardItem, hasMembersOf, isNavActive, isSharedProperty, outsideNav, propertyNav, propertyPath, samityNav } from "@/lib/navigation";
 
 const NavItem = ({ label, href, icon: Icon, soon, isActive, isCollapsed }) => {
   const classes = cn(
@@ -97,9 +97,11 @@ const WorkspaceHeader = ({ property, houses, isSingle, isCollapsed, world }) => 
 
 const Sidebar = ({ isCollapsed }) => {
   const pathname = usePathname();
-  const { workspaceId, property, houses, me, isSingle, hasShared, hasGranted, world } = useWorkspace();
+  const { workspaceId, property, houses, me, isSingle, hasShared, hasGranted, world, samityId } = useWorkspace();
   const home = dashboardItem(world);
-  const items = workspaceId
+  const items = samityId
+    ? samityNav(samityId)
+    : workspaceId
     ? propertyNav(workspaceId, { kind: property?.kind, isShared: isSharedProperty(property), isMain: !!me && property?.owner === me, myAccess: property?.myAccess, hasMembers: hasMembersOf(property) })
     : outsideNav({ world, hasShared, hasGranted });
 

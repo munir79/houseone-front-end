@@ -7,6 +7,7 @@ import { isSharedProperty, rememberWorld, rememberedWorld, worldOf } from "@/lib
 import { useGetPropertiesQuery } from "@/redux/features/property/propertyApi";
 
 const PROPERTY_URL = /^\/properties\/([a-f0-9]{24})(?:\/|$)/;
+const SAMITY_URL = /^\/samity\/([a-f0-9]{24})(?:\/|$)/;
 // এই পাতাগুলো সব সম্পদের — এখানে কোনো সম্পদ বাছা থাকে না
 export const OUTSIDE_PAGES = ["/dashboard", "/properties", "/shared", "/granted", "/market", "/markets"];
 const MARKET_PAGES = ["/market", "/markets"];
@@ -74,18 +75,24 @@ export const useWorkspace = () => {
   const assetTypes = profile?.data?.assetTypes ?? [];
   const hasMarket = assetTypes.includes("market") || all.some((house) => worldOf(house) === "market");
   const hasHouse = assetTypes.includes("house") || all.some((house) => worldOf(house) === "house");
+  const hasSamity = assetTypes.includes("samity");
+  // সমিতির পাতা — /samity আর /samity/id/...
+  const isSamityPage = pathname === "/samity" || pathname.startsWith("/samity/");
+  const samityId = pathname.match(SAMITY_URL)?.[1] ?? null;
 
   // কোন জগৎ — সম্পদের ভেতরে তার ধরন, বাইরের পাতায় URL, বাকি সব পাতায় শেষ বাছা জগৎ
   // (রসিদ, বিল, ভাড়াটিয়ার পাতা — toggle এ যে জগৎ বেছেছেন সেটাই, অন্য জগতের কিছু আসে না)
   const urlProperty = all.find(({ _id }) => _id === fromUrl);
   const fallback = hasMarket && !hasHouse ? "market" : "house";
-  const world = urlProperty
+  const world = isSamityPage
+    ? "samity"
+    : urlProperty
     ? worldOf(urlProperty)
     : MARKET_PAGES.includes(pathname)
       ? "market"
       : HOUSE_PAGES.includes(pathname)
         ? fallback === "market" && !hasHouse ? "market" : "house"
-        : saved && (saved === "market" ? hasMarket : hasHouse)
+        : saved && (saved === "market" ? hasMarket : saved === "samity" ? hasSamity : hasHouse)
           ? saved
           : fallback;
   // এই জগতের সম্পদ — switcher, "একটাই সম্পদ" এর হিসাব এগুলো দিয়ে
@@ -100,7 +107,8 @@ export const useWorkspace = () => {
     if (!isLoading) saveWorld(world);
   }, [world, isLoading]);
 
-  const workspaceId = fromUrl ?? (isSingle ? houses[0]._id : !isOutside && houses.some(({ _id }) => _id === last) ? last : null);
+  // সমিতির জগতে কোনো সম্পদ বাছা থাকে না
+  const workspaceId = world === "samity" ? null : (fromUrl ?? (isSingle ? houses[0]._id : !isOutside && houses.some(({ _id }) => _id === last) ? last : null));
 
   return {
     workspaceId,
@@ -114,6 +122,8 @@ export const useWorkspace = () => {
     world,
     hasMarket,
     hasHouse,
+    hasSamity,
+    samityId,
     isLoading,
   };
 };

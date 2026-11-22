@@ -1,4 +1,4 @@
-import { BarChart3, Briefcase, ClipboardList, DoorOpen, Handshake, History, Home, KeyRound, LayoutDashboard, Megaphone, Receipt, Settings, Store, UserCheck, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpen, Briefcase, ClipboardList, DoorOpen, Handshake, History, Home, KeyRound, Landmark, LayoutDashboard, Megaphone, Receipt, Settings, Store, UserCheck, Users, Wallet } from "lucide-react";
 
 // একটা সম্পদের ভেতরের পাতা — /properties/id/billing
 export const propertyPath = (id, section = "") => `/properties/${id}${section ? `/${section}` : ""}`;
@@ -11,6 +11,9 @@ export const isSharedProperty = (property) => !!property?.isShared;
 
 // বাড়ি আর মার্কেট — আলাদা জগৎ, নিজের Dashboard আর তালিকা
 export const MARKET_HOME = "/market";
+// দোকান মালিক সমিতি — তৃতীয় জগৎ, টাকা সমিতির (কারও ব্যক্তিগত আয় নয়)
+export const SAMITY_HOME = "/samity";
+export const samityPath = (id, section = "") => `/samity/${id}${section ? `/${section}` : ""}`;
 export const worldOf = (property) => (property?.kind === "market" ? "market" : "house");
 // সম্পদের ধরন — বাংলায়, header আর card এ
 export const kindLabel = (kind) => (kind === "market" ? "মার্কেট" : kind === "flats" ? "অন্যের বিল্ডিংয়ে আমার ফ্ল্যাট" : "পুরো বাড়ি");
@@ -41,20 +44,22 @@ export const switchWorld = (world) => {
 // login এর পর কোথায় — শেষবার মার্কেটে থাকলে মার্কেটের Dashboard
 export const landingPath = () => {
   try {
-    return localStorage.getItem(LAST_WORLD_KEY) === "market" ? MARKET_HOME : "/dashboard";
+    const world = localStorage.getItem(LAST_WORLD_KEY);
+    return world === "market" ? MARKET_HOME : world === "samity" ? SAMITY_HOME : "/dashboard";
   } catch {
     return "/dashboard";
   }
 };
-export const WORLD_ROLE = { house: "বাড়ির মালিক", market: "মার্কেট মালিক" };
+export const WORLD_ROLE = { house: "বাড়ির মালিক", market: "মার্কেট মালিক", samity: "সমিতির কমিটি" };
 
-export const homeOf = (world) => (world === "market" ? MARKET_HOME : "/dashboard");
+export const homeOf = (world) => (world === "market" ? MARKET_HOME : world === "samity" ? SAMITY_HOME : "/dashboard");
 
 export const DASHBOARD_ITEM = { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true };
 export const dashboardItem = (world = "house") => ({ ...DASHBOARD_ITEM, href: homeOf(world) });
 
 // বাইরে, কোনো সম্পদ বাছা নেই — শুধু সব সম্পদের চিত্র আর তালিকা
 export const outsideNav = ({ world = "house", hasShared = false, hasGranted = false } = {}) => {
+  if (world === "samity") return [{ label: "আমার সমিতি", href: SAMITY_HOME, icon: Landmark, exact: true }];
   if (world === "market") return [dashboardItem("market"), { label: "আমার মার্কেট", href: "/markets", icon: Store }];
   return [
     DASHBOARD_ITEM,
@@ -78,6 +83,19 @@ export const propertyNav = (id, { kind, isShared = false, isMain = false, myAcce
   ...(!isShared && isMain ? [{ label: "অ্যাক্সেস", href: propertyPath(id, "access"), icon: KeyRound }] : []),
   ...(hasMembers ? [{ label: "Activity", href: propertyPath(id, "activity"), icon: History }] : []),
   ...(myAccess ? [] : [{ label: "সেটিং", href: propertyPath(id, "settings"), icon: Settings }]),
+];
+
+// সমিতির ভেতরে — সবাই সব দেখেন; লেখার অনুমতি পাতার ভেতরে পদ অনুযায়ী
+export const samityNav = (id) => [
+  { label: "Overview", href: samityPath(id), icon: LayoutDashboard, exact: true },
+  { label: "দোকান", href: samityPath(id, "shops"), icon: Store },
+  { label: "চাঁদা ও রসিদ", href: samityPath(id, "fees"), icon: ClipboardList },
+  { label: "খরচ", href: samityPath(id, "expenses"), icon: Receipt },
+  { label: "তহবিল", href: samityPath(id, "fund"), icon: Wallet },
+  { label: "কমিটি", href: samityPath(id, "committee"), icon: Users },
+  { label: "কাজের খাতা", href: samityPath(id, "logs"), icon: BookOpen },
+  { label: "সেটিং", href: samityPath(id, "settings"), icon: Settings },
+  { label: "আমার সমিতি", href: SAMITY_HOME, icon: ArrowLeft, exact: true },
 ];
 
 // সব সম্পদের পাতা — menu তে নেই, link বা notification থেকে আসে

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft, Ellipsis } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { dashboardItem, hasMembersOf, isNavActive, isSharedProperty, outsideNav, propertyNav } from "@/lib/navigation";
+import { dashboardItem, hasMembersOf, isNavActive, isSharedProperty, outsideNav, propertyNav, samityNav } from "@/lib/navigation";
 
 // নিচের Bar এ ৪টি প্রধান + More — বেশি হলে নাম জড়িয়ে যায়
 const MAIN_COUNT = 4;
@@ -22,9 +22,11 @@ const ItemIcon = ({ icon: Icon, isActive }) => (
 const BottomNav = () => {
   const pathname = usePathname();
   const [openedAt, setOpenedAt] = useState(null);
-  const { workspaceId, property, me, isSingle, hasShared, hasGranted, world } = useWorkspace();
+  const { workspaceId, property, me, isSingle, hasShared, hasGranted, world, samityId } = useWorkspace();
   // ভেতরে থাকলে সেই সম্পদের menu, More এ Dashboard আর "সব সম্পদ" এ ফেরা
-  const navItems = workspaceId
+  const navItems = samityId
+    ? samityNav(samityId)
+    : workspaceId
     ? [
         ...propertyNav(workspaceId, { kind: property?.kind, isShared: isSharedProperty(property), isMain: !!me && property?.owner === me, myAccess: property?.myAccess, hasMembers: hasMembersOf(property) }),
         dashboardItem(world),

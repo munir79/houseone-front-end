@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Home, KeyRound, LogOut, Settings, Store } from "lucide-react";
+import { Check, ChevronDown, Home, KeyRound, Landmark, LogOut, Settings, Store } from "lucide-react";
 import { toast } from "sonner";
 import PropertyFormModal from "@/components/property/PropertyFormModal";
 import { useWorkspace } from "@/hooks/useWorkspace";
@@ -15,6 +15,7 @@ import { useUpdateProfileMutation } from "@/redux/features/account/accountApi";
 const WORLDS = [
   { value: "house", label: "বাড়ি", icon: Home },
   { value: "market", label: "মার্কেট", icon: Store },
+  { value: "samity", label: "সমিতি", icon: Landmark },
 ];
 
 const itemClass = "mt-1 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium text-foreground hover:bg-primary-soft";
@@ -24,7 +25,9 @@ const ProfileMenu = ({ user, onLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAddingMarket, setIsAddingMarket] = useState(false);
   const containerRef = useRef(null);
-  const { world, hasMarket, hasHouse, isLoading } = useWorkspace();
+  const { world, hasMarket, hasHouse, hasSamity, isLoading } = useWorkspace();
+  // যে জগৎগুলো চালু — দুটো বা বেশি হলে বদলের তালিকা
+  const enabled = WORLDS.filter(({ value }) => (value === "house" ? hasHouse : value === "market" ? hasMarket : hasSamity));
   const [updateProfile] = useUpdateProfileMutation();
 
   useEffect(() => {
@@ -54,6 +57,7 @@ const ProfileMenu = ({ user, onLogout }) => {
       return toast.error(getErrorMessage(err, "হয়নি। আবার চেষ্টা করুন।"));
     }
     if (next === "market") setIsAddingMarket(true);
+    // সমিতি — খোলা বা দাওয়াত গ্রহণের পাতা
     else switchWorld(next);
   };
 
@@ -95,10 +99,10 @@ const ProfileMenu = ({ user, onLogout }) => {
           </div>
 
           {/* দুটোই থাকলে — কোন জগৎ দেখছেন, এক চাপে বদল */}
-          {hasMarket && hasHouse && (
+          {enabled.length > 1 && (
             <nav aria-label="বাড়ি বা মার্কেট" data-world-switch className="border-b border-border py-1">
               <p className="px-3 pt-1 text-xs font-semibold text-muted">এখন দেখছেন</p>
-              {WORLDS.map(({ value, label, icon: Icon }) => {
+              {enabled.map(({ value, label, icon: Icon }) => {
                 const isActive = world === value;
                 return (
                   <Link
@@ -136,6 +140,12 @@ const ProfileMenu = ({ user, onLogout }) => {
             <button type="button" data-start-market onClick={() => startWorld("market")} className={itemClass}>
               <Store className="h-4 w-4" aria-hidden="true" />
               মার্কেট চালু করুন
+            </button>
+          )}
+          {!isLoading && !hasSamity && (
+            <button type="button" data-start-samity onClick={() => startWorld("samity")} className={itemClass}>
+              <Landmark className="h-4 w-4" aria-hidden="true" />
+              সমিতি চালু করুন
             </button>
           )}
           {!isLoading && !hasHouse && (

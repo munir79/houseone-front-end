@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Home, Store } from "lucide-react";
+import { Building2, Home, Landmark, Store } from "lucide-react";
 import { toast } from "sonner";
 import Logo from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
@@ -15,6 +15,7 @@ const CHOICES = [
   { value: ["house"], key: "house", icon: Home, title: "বাসা-বাড়ি / ফ্ল্যাট", text: "পুরো বাড়ি, বা অন্যের বিল্ডিংয়ে আমার ফ্ল্যাট ও দোকান" },
   { value: ["market"], key: "market", icon: Store, title: "মার্কেট / শপিং কমপ্লেক্স", text: "অনেক দোকান — সালামি, সিকিউরিটি, সার্ভিস চার্জ" },
   { value: ["house", "market"], key: "both", icon: Building2, title: "দুটোই", text: "বাড়ি আর মার্কেট — উপরের profile menu থেকে এক চাপে বদল" },
+  { value: ["samity"], key: "samity", icon: Landmark, title: "মার্কেট সমিতি", text: "দোকান মালিক সমিতির কমিটি — চাঁদা, খরচ, তহবিল" },
 ];
 
 // প্রথমবার — কী ভাড়া দেন; শুধু কী দেখাবে তা ঠিক করে, পরে Settings থেকে বদলানো যায়
@@ -35,7 +36,7 @@ const WelcomePage = () => {
     setBusy(key);
     try {
       await updateProfile({ assetTypes: value }).unwrap();
-      const world = key === "market" ? "market" : "house";
+      const world = key === "market" ? "market" : key === "samity" ? "samity" : "house";
       rememberWorld(world);
       // মার্কেট — প্রথম কাজ মার্কেট যোগ করা
       router.replace(key === "market" ? "/markets" : homeOf(world));
@@ -47,13 +48,13 @@ const WelcomePage = () => {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <div className="flex w-full max-w-2xl flex-col items-center gap-6 text-center">
+      <div className="flex w-full max-w-4xl flex-col items-center gap-6 text-center">
         <Logo />
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">HouseOne এ স্বাগতম{user?.name ? `, ${user.name.split(" ")[0]}` : ""}!</h1>
           <p className="text-base text-muted">আপনি কী ভাড়া দেন? সেই অনুযায়ী আপনার পাতা সাজিয়ে দিচ্ছি।</p>
         </div>
-        <div data-welcome-choices className="grid w-full gap-3 sm:grid-cols-3">
+        <div data-welcome-choices className="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {CHOICES.map((choice) => {
             const { key, icon: Icon, title, text } = choice;
             return (
