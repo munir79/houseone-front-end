@@ -86,6 +86,7 @@ const Bills = ({ samity, can, onCollect }) => {
             ]}
           />
           {result.isClosed && <p className="rounded-xl bg-background px-3 py-2 text-sm text-muted">{monthName(month)} এর হিসাব বন্ধ।</p>}
+          {result.vacantShops > 0 && <p data-vacant-note className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning-foreground">{toBanglaNumber(result.vacantShops)}টি দোকানের মালিক নেই — নতুন মালিক যোগ না হওয়া পর্যন্ত সেগুলোর বিল হবে না (দোকান পাতায় &quot;হাতবদল&quot;)।</p>}
           <Card flush className="overflow-hidden">
             {result.bills.length === 0 ? (
               <EmptyState icon={ClipboardList} title="এই মাসের বিল হয়নি" description={can("fees") ? "উপরের বোতাম চেপে সব দোকানের বিল করুন।" : "কমিটির যাঁর অনুমতি আছে তিনি বিল করবেন।"} />
@@ -136,6 +137,7 @@ const Dues = ({ samity, can, onCollect }) => {
                 <span className="block text-sm font-semibold">
                   {shopLabel(row.shopName, row.businessName)} · {row.payer.name || "—"}
                 </span>
+                {row.formerPayers?.length > 0 && <span className="block text-xs text-warning-foreground">আগের: {row.formerPayers.join(", ")}</span>}
                 <span className="block text-xs text-muted">{row.months.map((month) => (/^\d{4}-\d{2}$/.test(month) ? monthName(month) : month)).join(", ")}</span>
               </span>
               <span className="flex shrink-0 items-center gap-2">

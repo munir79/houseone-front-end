@@ -93,6 +93,7 @@ export const samityNav = (id) => [
   { label: "খরচ", href: samityPath(id, "expenses"), icon: Receipt },
   { label: "তহবিল", href: samityPath(id, "fund"), icon: Wallet },
   { label: "কমিটি", href: samityPath(id, "committee"), icon: Users },
+  { label: "নোটিশ", href: samityPath(id, "notices"), icon: Megaphone },
   { label: "কাজের খাতা", href: samityPath(id, "logs"), icon: BookOpen },
   { label: "সেটিং", href: samityPath(id, "settings"), icon: Settings },
   { label: "আমার সমিতি", href: SAMITY_HOME, icon: ArrowLeft, exact: true },

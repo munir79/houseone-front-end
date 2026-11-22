@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Archive, ArchiveRestore, Landmark, Pencil, Plus, Smartphone, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, Landmark, Link2, MessageCircle, Pencil, Plus, RefreshCw, Smartphone, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { CLOSE_DAY_OPTIONS } from "@/components/samity/CreateSamityModal";
 import { AccountModal } from "@/components/samity/FundModals";
@@ -16,8 +16,112 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import { formatMoney } from "@/lib/formatMoney";
 import { getErrorMessage } from "@/lib/getErrorMessage";
-import { accountKindLabel, monthName } from "@/lib/samityOptions";
-import { useDeleteSamityAccountMutation, useUpdateSamityAccountMutation, useUpdateSamityMutation } from "@/redux/features/samity/samityApi";
+import { accountKindLabel, monthName, samityViewLink } from "@/lib/samityOptions";
+import { formatDate } from "@/lib/tenancyOptions";
+import {
+  useCreateSamityPublicLinkMutation,
+  useDeleteSamityAccountMutation,
+  useRemoveSamityPublicLinkMutation,
+  useUpdateSamityAccountMutation,
+  useUpdateSamityMutation,
+} from "@/redux/features/samity/samityApi";
+
+// সদস্যদের দেখার link — login ছাড়া মোট হিসাব, কমিটি, নোটিশ; বদলালে আগেরটা সাথে সাথে বন্ধ
+const PublicLink = ({ samity, canEdit }) => {
+  const [createLink, { isLoading: isCreating }] = useCreateSamityPublicLinkMutation();
+  const [removeLink, { isLoading: isRemoving }] = useRemoveSamityPublicLinkMutation();
+  const [confirm, setConfirm] = useState(null);
+  const link = samity.publicLink?.token ? samityViewLink(samity.publicLink.token) : null;
+
+  const handleCreate = async () => {
+    try {
+      await createLink(samity._id).unwrap();
+      toast.success(samity.publicLink ? "নতুন link তৈরি হয়েছে — আগেরটা বন্ধ" : "দেখার link চালু হয়েছে");
+      setConfirm(null);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "link তৈরি হয়নি।"));
+    }
+  };
+
+  const handleRemove = async () => {
+    try {
+      await removeLink(samity._id).unwrap();
+      toast.success("দেখার link বন্ধ হয়েছে");
+      setConfirm(null);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "বন্ধ করা যায়নি।"));
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success("link copy হয়েছে");
+    } catch {
+      toast.error("copy করা যায়নি — link টা হাতে বেছে নিন");
+    }
+  };
+
+  return (
+    <Card data-public-link className="flex flex-col gap-3">
+      <div className="min-w-0">
+        <h2 className="flex items-center gap-2 text-base font-bold">
+          <Link2 className="h-5 w-5 text-primary" aria-hidden="true" />
+          সদস্যদের দেখার link
+        </h2>
+        <p className="text-xs text-muted">login ছাড়া মোট তহবিল, মাসের আয়-খরচ, কমিটি আর নোটিশ দেখা যায়। কোন দোকানের কত বাকি, মোবাইল নম্বর বা কার হাতে কত — দেখায় না।</p>
+      </div>
+      {samity.publicLink ? (
+        <>
+          {link ? (
+            <p data-public-link-url className="rounded-xl bg-background px-3 py-2 font-mono text-xs break-all select-all">
+              {link}
+            </p>
+          ) : (
+            <p className="text-sm text-danger">link পড়া যাচ্ছে না — নতুন link তৈরি করুন।</p>
+          )}
+          <p className="text-xs text-muted">
+            চালু করেছেন {samity.publicLink.createdByName} · {formatDate(samity.publicLink.createdAt)}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {link && (
+              <>
+                <Button size="sm" variant="outline" onClick={handleCopy}>
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  Copy
+                </Button>
+                <a href={`https://wa.me/?text=${encodeURIComponent(`${samity.name} এর হিসাব ও নোটিশ দেখুন:\n${link}`)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-primary-soft">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp-এ পাঠান
+                </a>
+              </>
+            )}
+            {canEdit && (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => setConfirm("change")}>
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  link বদলান
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirm("remove")}>
+                  বন্ধ করুন
+                </Button>
+              </>
+            )}
+          </div>
+        </>
+      ) : canEdit ? (
+        <Button size="sm" className="w-fit" isLoading={isCreating} onClick={handleCreate}>
+          <Link2 className="h-4 w-4" aria-hidden="true" />
+          link চালু করুন
+        </Button>
+      ) : (
+        <p className="text-sm text-muted">চালু নেই। &quot;সমিতির সেটিং&quot; অনুমতি যাঁর আছে তিনি চালু করবেন।</p>
+      )}
+      {confirm === "change" && <ConfirmDialog title="link বদলাবেন?" message="আগের link সাথে সাথে বন্ধ হবে — যাঁদের কাছে আগের link আছে তাঁরা আর দেখতে পাবেন না। নতুন link আবার পাঠাতে হবে।" confirmLabel="বদলান" isLoading={isCreating} onConfirm={handleCreate} onClose={() => setConfirm(null)} />}
+      {confirm === "remove" && <ConfirmDialog title="link বন্ধ করবেন?" message="কেউ আর এই link দিয়ে সমিতির হিসাব দেখতে পাবেন না।" confirmLabel="বন্ধ করুন" isLoading={isRemoving} onConfirm={handleRemove} onClose={() => setConfirm(null)} />}
+    </Card>
+  );
+};
 
 // সমিতির ব্যাংক ও মোবাইল ব্যাংকিং — যোগ, বদল, বন্ধ (ব্যালান্স ০ হলে), মোছা (লেনদেন না হলে)
 const Accounts = ({ samity, canEdit }) => {
@@ -186,6 +290,7 @@ const Settings = ({ samity, can }) => {
           )}
         </form>
       </Card>
+      <PublicLink samity={samity} canEdit={canEdit} />
       <Accounts samity={samity} canEdit={canEdit} />
     </div>
   );

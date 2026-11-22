@@ -38,6 +38,18 @@ export const samityApi = apiSlice.injectEndpoints({
     createSamityShops: builder.mutation({ query: ({ id, ...body }) => ({ url: at(id, "/shops/bulk"), method: "POST", body }), invalidatesTags: MONEY }),
     updateSamityShop: builder.mutation({ query: ({ id, shopId, ...body }) => ({ url: at(id, `/shops/${shopId}`), method: "PATCH", body }), invalidatesTags: MONEY }),
     deleteSamityShop: builder.mutation({ query: ({ id, shopId }) => ({ url: at(id, `/shops/${shopId}`), method: "DELETE" }), invalidatesTags: MONEY }),
+    removeSamityShopPerson: builder.mutation({ query: ({ id, shopId, ...body }) => ({ url: at(id, `/shops/${shopId}/remove`), method: "POST", body }), invalidatesTags: MONEY }),
+    addSamityShopPerson: builder.mutation({ query: ({ id, shopId, ...body }) => ({ url: at(id, `/shops/${shopId}/add`), method: "POST", body }), invalidatesTags: MONEY }),
+
+    // ===== দেখার link ও নোটিশ =====
+    createSamityPublicLink: builder.mutation({ query: (id) => ({ url: at(id, "/public-link"), method: "POST" }), invalidatesTags: ORG }),
+    removeSamityPublicLink: builder.mutation({ query: (id) => ({ url: at(id, "/public-link"), method: "DELETE" }), invalidatesTags: ORG }),
+    getSamityNotices: builder.query({ query: (id) => at(id, "/notices"), providesTags: ORG }),
+    createSamityNotice: builder.mutation({ query: ({ id, ...body }) => ({ url: at(id, "/notices"), method: "POST", body }), invalidatesTags: ORG }),
+    updateSamityNotice: builder.mutation({ query: ({ id, noticeId, ...body }) => ({ url: at(id, `/notices/${noticeId}`), method: "PATCH", body }), invalidatesTags: ORG }),
+    hideSamityNotice: builder.mutation({ query: ({ id, noticeId, hidden }) => ({ url: at(id, `/notices/${noticeId}/hide`), method: "POST", body: { hidden } }), invalidatesTags: ORG }),
+    // login ছাড়া — সদস্যদের দেখার পাতা
+    getPublicSamity: builder.query({ query: (token) => `${API_BASE_URL}public/samity/${token}` }),
 
     // ===== চাঁদা, রসিদ, খরচ =====
     getSamityBills: builder.query({ query: ({ id, month }) => ({ url: at(id, "/bills"), params: { month } }), providesTags: MONEY }),
@@ -96,6 +108,15 @@ export const {
   useCreateSamityShopsMutation,
   useUpdateSamityShopMutation,
   useDeleteSamityShopMutation,
+  useRemoveSamityShopPersonMutation,
+  useAddSamityShopPersonMutation,
+  useCreateSamityPublicLinkMutation,
+  useRemoveSamityPublicLinkMutation,
+  useGetSamityNoticesQuery,
+  useCreateSamityNoticeMutation,
+  useUpdateSamityNoticeMutation,
+  useHideSamityNoticeMutation,
+  useGetPublicSamityQuery,
   useGetSamityBillsQuery,
   useGenerateSamityBillsMutation,
   useGetSamityDuesQuery,

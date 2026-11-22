@@ -40,6 +40,9 @@ export const monthsSince = (startMonth) => {
 // মাসের কোন তারিখে — তারিখ বাছার ঘরের জন্য (YYYY-MM-DD)
 export const todayInput = () => new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
+// সদস্যদের দেখার link — login ছাড়া
+export const samityViewLink = (token) => `${window.location.origin}/s/${token}`;
+
 // দোকানের পরিচয় — "G-01 · রহিম টেলার্স"; নাম না থাকলে শুধু নম্বর
 export const shopLabel = (number, businessName) => (businessName ? `${number} · ${businessName}` : number);
 

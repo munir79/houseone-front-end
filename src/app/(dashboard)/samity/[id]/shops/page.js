@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LayoutGrid, Pencil, Plus, Search, Store, Trash2 } from "lucide-react";
+import { ArrowLeftRight, LayoutGrid, Pencil, Plus, Search, Store, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import SamityShell from "@/components/samity/SamityShell";
-import { ShopFormModal, ShopsBulkModal } from "@/components/samity/ShopModals";
+import { ShopFormModal, ShopPeopleModal, ShopsBulkModal } from "@/components/samity/ShopModals";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -27,6 +27,7 @@ const Shops = ({ samity, can }) => {
   const [editing, setEditing] = useState(null);
   const [isBulk, setIsBulk] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [people, setPeople] = useState(null);
   const [deleteShop, { isLoading: isDeleting }] = useDeleteSamityShopMutation();
 
   const shops = useMemo(() => data?.data ?? [], [data]);
@@ -97,7 +98,7 @@ const Shops = ({ samity, can }) => {
                   </span>
                 </span>
                 <span className="min-w-0 text-sm">
-                  <span className="block wrap-break-word">{shop.ownerName || <span className="text-muted">মালিকের নাম নেই</span>}</span>
+                  <span className="block wrap-break-word">{shop.ownerVacant ? <Badge variant="warning">মালিক নেই</Badge> : shop.ownerName || <span className="text-muted">মালিকের নাম নেই</span>}</span>
                   {shop.ownerPhone && <span className="block text-xs text-muted">{shop.ownerPhone}</span>}
                 </span>
                 <span className="min-w-0 text-sm">
@@ -108,6 +109,9 @@ const Shops = ({ samity, can }) => {
                 <span>{shop.due > 0 ? <Badge variant="danger">{`${formatMoney(shop.due)} · ${toBanglaNumber(shop.dueMonths)} মাস`}</Badge> : <Badge variant="success">বাকি নেই</Badge>}</span>
                 {canEdit ? (
                   <span className="flex gap-1">
+                    <button type="button" aria-label={`Handover ${shop.name}`} title="হাতবদল ও ইতিহাস" onClick={() => setPeople(shop._id)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-primary-soft hover:text-primary">
+                      <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
                     <button type="button" aria-label={`Edit ${shop.name}`} onClick={() => setEditing(shop)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-primary-soft hover:text-primary">
                       <Pencil className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -116,7 +120,9 @@ const Shops = ({ samity, can }) => {
                     </button>
                   </span>
                 ) : (
-                  <span />
+                  <button type="button" aria-label={`Handover ${shop.name}`} title="হাতবদল ও ইতিহাস" onClick={() => setPeople(shop._id)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-primary-soft hover:text-primary">
+                    <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 )}
               </li>
             ))}
@@ -126,6 +132,7 @@ const Shops = ({ samity, can }) => {
 
       {editing && <ShopFormModal samity={samity} shop={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
       {isBulk && <ShopsBulkModal samity={samity} onClose={() => setIsBulk(false)} />}
+      {people && <ShopPeopleModal samity={samity} can={can} shopId={people} onClose={() => setPeople(null)} />}
       {deleting && (
         <ConfirmDialog title={`${deleting.name} মুছবেন?`} message="এই দোকান থেকে টাকা নেওয়া হয়ে থাকলে মোছা যায় না।" isLoading={isDeleting} onConfirm={handleDelete} onClose={() => setDeleting(null)} />
       )}
