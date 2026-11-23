@@ -2,9 +2,10 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowLeftRight, ArrowRight, CheckCircle2, ChevronRight, Landmark, Lock, Smartphone, Unlock, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, ArrowRight, CheckCircle2, ChevronRight, FileText, Landmark, Lock, Smartphone, Unlock, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { TransferModal } from "@/components/samity/FundModals";
+import { MonthReportModal, YearReportModal } from "@/components/samity/Reports";
 import { VoidModal } from "@/components/samity/MoneyModals";
 import SamityShell from "@/components/samity/SamityShell";
 import Badge from "@/components/ui/Badge";
@@ -62,6 +63,7 @@ const MonthDetail = ({ samity, can, month, canClose, isLatestClosed, onClose }) 
   const [reopenMonth, { isLoading: isReopening }] = useReopenSamityMonthMutation();
   const [reason, setReason] = useState("");
   const [isReopenOpen, setIsReopenOpen] = useState(false);
+  const [isPdf, setIsPdf] = useState(false);
   const detail = data?.data;
 
   const handleClose = async () => {
@@ -83,12 +85,18 @@ const MonthDetail = ({ samity, can, month, canClose, isLatestClosed, onClose }) 
     }
   };
 
+  if (isPdf) return <MonthReportModal samity={samity} month={month} onClose={() => setIsPdf(false)} />;
+
   return (
     <Modal title={`${monthName(month)} এর হিসাব`} onClose={onClose} size="lg">
       {isLoading || !detail ? (
         <Skeleton className="h-64 w-full rounded-xl" />
       ) : (
         <div data-month-detail className="flex flex-col gap-4">
+          <Button size="sm" variant="outline" className="w-fit self-end" onClick={() => setIsPdf(true)}>
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            মাসের হিসাব PDF
+          </Button>
           <dl className="flex flex-col gap-1.5 rounded-xl bg-background p-3">
             <Line label="আগের মাস থেকে তহবিল" value={formatMoney(detail.opening)} />
             <Line label="এ মাসে উঠেছে" value={`+${formatMoney(detail.income)}`} tone="text-success" />
@@ -228,6 +236,7 @@ const MonthDetail = ({ samity, can, month, canClose, isLatestClosed, onClose }) 
 const Months = ({ samity, can }) => {
   const { data, isLoading } = useGetSamityMonthsQuery(samity._id);
   const [openMonth, setOpenMonth] = useState(null);
+  const [isYearPdf, setIsYearPdf] = useState(false);
   const rows = data?.data?.rows ?? [];
   const latestClosed = rows.find(({ isClosed }) => isClosed)?.month;
   // ক্রমে বন্ধ — সবচেয়ে পুরনো খোলা মাসটাই বন্ধ করা যায়
@@ -237,6 +246,11 @@ const Months = ({ samity, can }) => {
 
   return (
     <>
+      <Button size="sm" variant="outline" className="w-fit self-end" onClick={() => setIsYearPdf(true)}>
+        <FileText className="h-4 w-4" aria-hidden="true" />
+        বছরের হিসাব PDF
+      </Button>
+      {isYearPdf && <YearReportModal samity={samity} onClose={() => setIsYearPdf(false)} />}
       <Card flush className="overflow-hidden">
         <div className="hidden border-b border-border bg-background px-4 py-2 text-xs font-medium text-muted md:grid md:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))_minmax(0,1.2fr)_20px] md:gap-3">
           <span>মাস</span>

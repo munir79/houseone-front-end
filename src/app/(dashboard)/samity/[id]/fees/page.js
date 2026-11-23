@@ -2,10 +2,11 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, BookOpen, ClipboardList, Gift, Plus, Trash2, Wallet } from "lucide-react";
+import { ArrowLeft, BookOpen, ClipboardList, FileText, Gift, Plus, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { LevyModal } from "@/components/samity/FundModals";
 import { CollectModal, VoidModal } from "@/components/samity/MoneyModals";
+import { DuesReportModal, ReceiptPdfModal, ShopStatementModal } from "@/components/samity/Reports";
 import SamityShell from "@/components/samity/SamityShell";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -123,36 +124,51 @@ const Bills = ({ samity, can, onCollect }) => {
 // বাকির তালিকা — দোকান ধরে, পুরনো মাস আগে
 const Dues = ({ samity, can, onCollect }) => {
   const { data, isLoading } = useGetSamityDuesQuery(samity._id);
+  const [isPdf, setIsPdf] = useState(false);
+  const [statementOf, setStatementOf] = useState(null);
   const rows = data?.data ?? [];
   if (isLoading) return <Skeleton className="h-48 w-full rounded-2xl" />;
   return (
-    <Card flush className="overflow-hidden">
-      {rows.length === 0 ? (
-        <EmptyState icon={Wallet} title="কোনো বাকি নেই" description="সব দোকানের চাঁদা উঠে গেছে।" />
-      ) : (
-        <ul data-samity-dues className="divide-y divide-border">
-          {rows.map((row) => (
-            <li key={row.shopId} data-due-shop={row.shopName} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">
-                  {shopLabel(row.shopName, row.businessName)} · {row.payer.name || "—"}
-                </span>
-                {row.formerPayers?.length > 0 && <span className="block text-xs text-warning-foreground">আগের: {row.formerPayers.join(", ")}</span>}
-                <span className="block text-xs text-muted">{row.months.map((month) => (/^\d{4}-\d{2}$/.test(month) ? monthName(month) : month)).join(", ")}</span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2">
-                <Badge variant="danger">{formatMoney(row.due)}</Badge>
-                {can("collect") && (
-                  <Button size="sm" variant="outline" onClick={() => onCollect({ ...row.bills[0], _id: row.bills[0]._id, shopName: row.shopName, businessName: row.businessName, amount: row.bills[0].balance, paid: 0, payer: row.payer })}>
-                    পুরনোটা নিন
-                  </Button>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <div className="flex flex-col gap-4">
+      {rows.length > 0 && (
+        <Button size="sm" variant="outline" className="w-fit self-end" onClick={() => setIsPdf(true)}>
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          বাকির তালিকা PDF
+        </Button>
       )}
-    </Card>
+      <Card flush className="overflow-hidden">
+        {rows.length === 0 ? (
+          <EmptyState icon={Wallet} title="কোনো বাকি নেই" description="সব দোকানের চাঁদা উঠে গেছে।" />
+        ) : (
+          <ul data-samity-dues className="divide-y divide-border">
+            {rows.map((row) => (
+              <li key={row.shopId} data-due-shop={row.shopName} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">
+                    {shopLabel(row.shopName, row.businessName)} · {row.payer.name || "—"}
+                  </span>
+                  {row.formerPayers?.length > 0 && <span className="block text-xs text-warning-foreground">আগের: {row.formerPayers.join(", ")}</span>}
+                  <span className="block text-xs text-muted">{row.months.map((month) => (/^\d{4}-\d{2}$/.test(month) ? monthName(month) : month)).join(", ")}</span>
+                </span>
+                <span className="flex shrink-0 flex-wrap items-center gap-2">
+                  <Badge variant="danger">{formatMoney(row.due)}</Badge>
+                  <Button size="sm" variant="ghost" onClick={() => setStatementOf(row.shopId)}>
+                    হিসাব ও link
+                  </Button>
+                  {can("collect") && (
+                    <Button size="sm" variant="outline" onClick={() => onCollect({ ...row.bills[0], _id: row.bills[0]._id, shopName: row.shopName, businessName: row.businessName, amount: row.bills[0].balance, paid: 0, payer: row.payer })}>
+                      পুরনোটা নিন
+                    </Button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      {isPdf && <DuesReportModal samity={samity} onClose={() => setIsPdf(false)} />}
+      {statementOf && <ShopStatementModal samity={samity} can={can} shopId={statementOf} onClose={() => setStatementOf(null)} />}
+    </div>
   );
 };
 
@@ -160,6 +176,7 @@ const Dues = ({ samity, can, onCollect }) => {
 const Receipts = ({ samity, can }) => {
   const [month, setMonth] = useState(thisMonth());
   const [voiding, setVoiding] = useState(null);
+  const [printing, setPrinting] = useState(null);
   const { data, isLoading } = useGetSamityReceiptsQuery({ id: samity._id, month });
   const [voidReceipt, { isLoading: isVoiding }] = useVoidSamityReceiptMutation();
   const receipts = data?.data ?? [];
@@ -197,6 +214,10 @@ const Receipts = ({ samity, can }) => {
                         <span className={isVoid ? "text-sm text-muted line-through tabular-nums" : "text-sm font-semibold tabular-nums"}>{formatMoney(receipt.amount)}</span>
                         {isVoid && <Badge variant="danger">বাতিল</Badge>}
                         {receipt.late && <Badge variant="warning">বন্ধের পরে যোগ</Badge>}
+                        <Button size="sm" variant="ghost" aria-label={`PDF ${receipt.receiptNo}`} onClick={() => setPrinting(receipt)}>
+                          <FileText className="h-4 w-4" aria-hidden="true" />
+                          PDF
+                        </Button>
                         {!isVoid && can("voidReceipt") && (
                           <Button size="sm" variant="ghost" onClick={() => setVoiding(receipt)}>
                             বাতিল
@@ -218,6 +239,7 @@ const Receipts = ({ samity, can }) => {
           )}
         </Card>
       )}
+      {printing && <ReceiptPdfModal samity={samity} receipt={printing} onClose={() => setPrinting(null)} />}
       {voiding && <VoidModal title={`রসিদ ${voiding.receiptNo} বাতিল`} description="রসিদ মুছে যাবে না — বাতিল দাগ পড়বে, আর দোকানের বাকি আবার ফিরবে।" isLoading={isVoiding} onConfirm={handleVoid} onClose={() => setVoiding(null)} />}
     </div>
   );

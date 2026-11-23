@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, MessageCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileText, MessageCircle } from "lucide-react";
+import { ReceiptPdfModal } from "@/components/samity/Reports";
 import { toast } from "sonner";
 import Button, { buttonClasses } from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -54,6 +55,7 @@ export const CollectModal = ({ samity, bill, can, onClose }) => {
   const [paidAt, setPaidAt] = useState(todayInput());
   const [reason, setReason] = useState("");
   const [done, setDone] = useState(null);
+  const [isPdf, setIsPdf] = useState(false);
   const [collect, { isLoading }] = useCollectSamityFeeMutation();
 
   const month = paidAt.slice(0, 7);
@@ -73,6 +75,8 @@ export const CollectModal = ({ samity, bill, can, onClose }) => {
     }
   };
 
+  if (done && isPdf) return <ReceiptPdfModal samity={samity} receipt={done} onClose={() => setIsPdf(false)} />;
+
   if (done) {
     return (
       <Modal title="রসিদ তৈরি হয়েছে" onClose={onClose}>
@@ -85,6 +89,10 @@ export const CollectModal = ({ samity, bill, can, onClose }) => {
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={onClose}>
               বন্ধ করুন
+            </Button>
+            <Button variant="outline" onClick={() => setIsPdf(true)}>
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              রসিদ PDF
             </Button>
             {done.payerPhone && (
               <a href={`https://wa.me/88${done.payerPhone}?text=${encodeURIComponent(receiptMessage(samity, done))}`} target="_blank" rel="noreferrer" className={buttonClasses({})}>

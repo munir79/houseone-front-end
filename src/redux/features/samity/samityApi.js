@@ -48,8 +48,15 @@ export const samityApi = apiSlice.injectEndpoints({
     createSamityNotice: builder.mutation({ query: ({ id, ...body }) => ({ url: at(id, "/notices"), method: "POST", body }), invalidatesTags: ORG }),
     updateSamityNotice: builder.mutation({ query: ({ id, noticeId, ...body }) => ({ url: at(id, `/notices/${noticeId}`), method: "PATCH", body }), invalidatesTags: ORG }),
     hideSamityNotice: builder.mutation({ query: ({ id, noticeId, hidden }) => ({ url: at(id, `/notices/${noticeId}/hide`), method: "POST", body: { hidden } }), invalidatesTags: ORG }),
-    // login ছাড়া — সদস্যদের দেখার পাতা
+    // login ছাড়া — সদস্যদের দেখার পাতা, দোকান মালিকের পাতা, রসিদ যাচাই
     getPublicSamity: builder.query({ query: (token) => `${API_BASE_URL}public/samity/${token}` }),
+    getPublicSamityShop: builder.query({ query: (token) => `${API_BASE_URL}public/samity/shop/${token}` }),
+    verifySamityReceipt: builder.query({ query: (code) => `${API_BASE_URL}public/samity/receipt/${code}` }),
+
+    // ===== রিপোর্ট ও link =====
+    getSamityYearReport: builder.query({ query: ({ id, year }) => ({ url: at(id, "/year-report"), params: { year } }), providesTags: MONEY }),
+    createSamityShopLink: builder.mutation({ query: ({ id, shopId }) => ({ url: at(id, `/shops/${shopId}/link`), method: "POST" }), invalidatesTags: MONEY }),
+    getSamityReceiptCode: builder.mutation({ query: ({ id, receiptId }) => ({ url: at(id, `/receipts/${receiptId}/code`), method: "POST" }) }),
 
     // ===== চাঁদা, রসিদ, খরচ =====
     getSamityBills: builder.query({ query: ({ id, month }) => ({ url: at(id, "/bills"), params: { month } }), providesTags: MONEY }),
@@ -117,6 +124,11 @@ export const {
   useUpdateSamityNoticeMutation,
   useHideSamityNoticeMutation,
   useGetPublicSamityQuery,
+  useGetPublicSamityShopQuery,
+  useVerifySamityReceiptQuery,
+  useGetSamityYearReportQuery,
+  useCreateSamityShopLinkMutation,
+  useGetSamityReceiptCodeMutation,
   useGetSamityBillsQuery,
   useGenerateSamityBillsMutation,
   useGetSamityDuesQuery,

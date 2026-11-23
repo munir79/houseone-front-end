@@ -1,3 +1,4 @@
+import { formatMoney } from "./formatMoney";
 import { toBanglaNumber } from "./toBanglaNumber";
 
 // পদের অনুমতি — দেখা সবার থাকে, তাই তালিকায় নেই
@@ -42,6 +43,13 @@ export const todayInput = () => new Date(Date.now() + 6 * 60 * 60 * 1000).toISOS
 
 // সদস্যদের দেখার link — login ছাড়া
 export const samityViewLink = (token) => `${window.location.origin}/s/${token}`;
+// দোকান মালিকের নিজের পাতা আর রসিদ যাচাই
+export const samityShopLink = (token) => `${window.location.origin}/s/shop/${token}`;
+export const samityReceiptLink = (code) => `${window.location.origin}/s/r/${code}`;
+
+// PDF এর জন্য বাংলা সংখ্যায় — ৳২৫,০০০ আর ২২ নভেম্বর ২০২৬
+export const bnMoney = (amount) => toBanglaNumber(formatMoney(amount));
+export const bnDate = (date) => new Date(date).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 
 // দোকানের পরিচয় — "G-01 · রহিম টেলার্স"; নাম না থাকলে শুধু নম্বর
 export const shopLabel = (number, businessName) => (businessName ? `${number} · ${businessName}` : number);
