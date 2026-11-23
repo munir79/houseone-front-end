@@ -105,7 +105,7 @@ const ReportView = forwardRef(({ report }, ref) => {
     <div ref={ref} data-report className="flex flex-col gap-4 bg-background">
       <header className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4 sm:p-5">
         <p className="text-lg font-bold">
-          House<span className="text-primary">One</span> · হিসাবের রিপোর্ট
+          Grih<span className="text-primary">ox</span> · হিসাবের রিপোর্ট
         </p>
         <h1 data-report-houses className="text-xl font-bold wrap-break-word">
           {housesLabel}

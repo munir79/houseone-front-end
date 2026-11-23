@@ -186,7 +186,7 @@ const DashboardView = ({ world = "house" }) => {
     <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`${greeting()}, ${firstName}!`}
-        title="Welcome back to HouseOne"
+        title="Welcome back to Grihox"
         description={text.description}
         actions={
           <>

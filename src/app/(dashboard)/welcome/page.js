@@ -51,7 +51,7 @@ const WelcomePage = () => {
       <div className="flex w-full max-w-4xl flex-col items-center gap-6 text-center">
         <Logo />
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">HouseOne এ স্বাগতম{user?.name ? `, ${user.name.split(" ")[0]}` : ""}!</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Grihox এ স্বাগতম{user?.name ? `, ${user.name.split(" ")[0]}` : ""}!</h1>
           <p className="text-base text-muted">আপনি কী ভাড়া দেন? সেই অনুযায়ী আপনার পাতা সাজিয়ে দিচ্ছি।</p>
         </div>
         <div data-welcome-choices className="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-4">

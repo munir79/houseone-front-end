@@ -20,7 +20,7 @@ const BillView = forwardRef(({ bill }, ref) => {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
         <div>
           <p className="text-lg font-bold">
-            House<span className="text-primary">One</span>
+            Grih<span className="text-primary">ox</span>
           </p>
           <h1 className="text-xl font-bold">{monthLabel(bill.month)} মাসের বিল</h1>
         </div>
@@ -67,7 +67,7 @@ const BillView = forwardRef(({ bill }, ref) => {
         </span>
       </div>
 
-      <p className="border-t border-border pt-3 text-center text-sm text-muted">ধন্যবাদ · HouseOne থেকে তৈরি</p>
+      <p className="border-t border-border pt-3 text-center text-sm text-muted">ধন্যবাদ · Grihox থেকে তৈরি</p>
     </div>
   );
 });

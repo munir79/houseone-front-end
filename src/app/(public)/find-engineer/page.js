@@ -1,7 +1,7 @@
 import ComingSoonFind from "@/components/public/ComingSoonFind";
 
 export const metadata = {
-  title: "ইঞ্জিনিয়ার ও নির্মাণ · HouseOne",
+  title: "ইঞ্জিনিয়ার ও নির্মাণ · Grihox",
   description: "বাড়ি বানাতে ডেভেলপার, ঠিকাদার, স্থপতি, ইঞ্জিনিয়ার আর interior design প্রতিষ্ঠান — শিগগির আসছে।",
   alternates: { canonical: "/find-engineer" },
 };

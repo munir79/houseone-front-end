@@ -1,6 +1,6 @@
 import { Building2, HardHat, Truck, Wrench } from "lucide-react";
 
-// HouseOne এ কে কোন portal এ — account খোলা, login আর খোঁজার পাতা
+// Grihox এ কে কোন portal এ — account খোলা, login আর খোঁজার পাতা
 // ready নয় মানে portal এখনো চালু হয়নি; সেবা দিতে চাইলে আগাম নাম লেখানো
 export const PORTALS = [
   { key: "owner", title: "বাড়ি, মার্কেট বা সমিতি", hint: "ভাড়া, বিল আর হিসাব রাখি", icon: Building2, ready: true, join: "/register?as=owner", login: "/login?as=owner" },

@@ -33,7 +33,7 @@ const SettlementView = forwardRef(({ tenancy }, ref) => {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
         <div>
           <p className="text-lg font-bold">
-            House<span className="text-primary">One</span>
+            Grih<span className="text-primary">ox</span>
           </p>
           <h2 className="text-xl font-bold">বিদায়ী হিসাব</h2>
         </div>
@@ -101,7 +101,7 @@ const SettlementView = forwardRef(({ tenancy }, ref) => {
 
       <div className="border-t border-border pt-3 text-center">
         <p className="text-base font-bold">{isShop ? "এতদিন ব্যবসা করার জন্য ধন্যবাদ!" : "এতদিন থাকার জন্য ধন্যবাদ!"}</p>
-        <p className="text-sm text-muted">হিসাব করেছেন: {settlement.settledByName} · HouseOne থেকে তৈরি</p>
+        <p className="text-sm text-muted">হিসাব করেছেন: {settlement.settledByName} · Grihox থেকে তৈরি</p>
       </div>
     </div>
   );

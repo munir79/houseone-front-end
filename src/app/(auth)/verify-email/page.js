@@ -41,7 +41,7 @@ const VerifyEmailForm = () => {
     try {
       const response = await verifyEmail({ email, otp: otp.trim() }).unwrap();
       setToken(response.data.token);
-      toast.success("Email verified. Welcome to HouseOne!");
+      toast.success("Email verified. Welcome to Grihox!");
       router.replace(response.data.accountType === "mistri" ? "/mistri/setup" : landingPath());
     } catch (err) {
       setError(getErrorMessage(err, "Could not verify the OTP."));

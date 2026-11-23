@@ -25,7 +25,7 @@ const ReceiptView = forwardRef(({ payment }, ref) => {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
         <div>
           <p className="text-lg font-bold">
-            House<span className="text-primary">One</span>
+            Grih<span className="text-primary">ox</span>
           </p>
           <h1 className="text-xl font-bold">টাকা প্রাপ্তির রসিদ</h1>
           {(payment.issuerName || payment.issuerPhone) && (
@@ -88,7 +88,7 @@ const ReceiptView = forwardRef(({ payment }, ref) => {
 
       <div className="border-t border-border pt-3 text-center">
         <p className="text-base font-bold">ধন্যবাদ!</p>
-        <p className="text-sm text-muted">গ্রহণকারী: {payment.collectorName} · HouseOne থেকে তৈরি</p>
+        <p className="text-sm text-muted">গ্রহণকারী: {payment.collectorName} · Grihox থেকে তৈরি</p>
       </div>
     </div>
   );

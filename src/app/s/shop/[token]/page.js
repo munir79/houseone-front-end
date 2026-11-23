@@ -110,7 +110,7 @@ const ShopViewPage = () => {
 
       <p className="flex items-center justify-center gap-1.5 pb-4 text-center text-xs text-muted">
         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-        শুধু আপনার দোকানের হিসাব · ভুল দেখলে সমিতির কমিটিকে জানান · HouseOne
+        শুধু আপনার দোকানের হিসাব · ভুল দেখলে সমিতির কমিটিকে জানান · Grihox
       </p>
     </main>
   );

@@ -1,6 +1,6 @@
 // সমিতির দেখার পাতা — গোপন link, তাই search engine এ নয়
 export const metadata = {
-  title: "সমিতির হিসাব · HouseOne",
+  title: "সমিতির হিসাব · Grihox",
   robots: { index: false, follow: false },
 };
 

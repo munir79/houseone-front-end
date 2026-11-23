@@ -35,7 +35,7 @@ const ReceiptVerifyPage = () => {
         <Card className="flex flex-col items-center gap-2 py-10 text-center">
           <X className="h-10 w-10 text-danger" strokeWidth={1.5} aria-hidden="true" />
           <h1 className="text-lg font-semibold">এই রসিদ পাওয়া যায়নি</h1>
-          <p className="text-sm text-muted">QR code টি HouseOne এর কোনো সমিতির রসিদের সাথে মেলেনি।</p>
+          <p className="text-sm text-muted">QR code টি Grihox এর কোনো সমিতির রসিদের সাথে মেলেনি।</p>
         </Card>
       ) : (
         <Card data-receipt-verify className="flex flex-col gap-3">

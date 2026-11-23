@@ -42,7 +42,7 @@ const PdfSheet = forwardRef(({ title, subtitle, watermark, docId, qrValue, qrLab
       <footer className="flex items-end justify-between gap-4 border-t border-neutral-200 pt-4">
         <div className="min-w-0 text-xs text-neutral-500">
           {footerNote && <p>{footerNote}</p>}
-          <p className="mt-1">HouseOne থেকে তৈরি · {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+          <p className="mt-1">Grihox থেকে তৈরি · {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
         </div>
         {qrValue && (
           <div className="flex shrink-0 flex-col items-center gap-1">

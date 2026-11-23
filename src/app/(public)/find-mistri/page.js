@@ -20,7 +20,7 @@ const headingOf = (params, workTypes) => {
 export async function generateMetadata({ searchParams }) {
   const params = await searchParams;
   const workTypes = await fetchWorkTypes().catch(() => []);
-  const title = `${headingOf(params, workTypes)} · HouseOne`;
+  const title = `${headingOf(params, workTypes)} · Grihox`;
   const description = "ইলেকট্রিশিয়ান, প্লাম্বার, গ্যাস, AC, রং মিস্ত্রিসহ কাছের মিস্ত্রির সাথে সরাসরি কল বা WhatsApp — বিনামূল্যে।";
   return { title, description, alternates: { canonical: "/find-mistri" }, openGraph: { title, description, type: "website" } };
 }

@@ -34,7 +34,7 @@ const FormCopy = ({ token, form, justSubmitted }) => {
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
-      await downloadPdf(copyRef.current, `HouseOne-Form-${copy.formNumber}.pdf`);
+      await downloadPdf(copyRef.current, `Grihox-Form-${copy.formNumber}.pdf`);
     } catch {
       toast.error("PDF তৈরি হয়নি। আবার চেষ্টা করুন।");
     } finally {

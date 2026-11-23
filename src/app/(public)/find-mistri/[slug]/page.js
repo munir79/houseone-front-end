@@ -94,7 +94,7 @@ export default async function MistriPage({ params }) {
 
       <MistriFeedback code={mistri.code} name={mistri.name} ratingAvg={mistri.ratingAvg} ratingCount={mistri.ratingCount} />
 
-      <p className="pb-2 text-xs text-muted md:pb-8">HouseOne শুধু যোগাযোগ করিয়ে দেয় — কাজ আর দাম মিস্ত্রির সাথে সরাসরি ঠিক করুন।</p>
+      <p className="pb-2 text-xs text-muted md:pb-8">Grihox শুধু যোগাযোগ করিয়ে দেয় — কাজ আর দাম মিস্ত্রির সাথে সরাসরি ঠিক করুন।</p>
 
       {/* ফোনে পাতার নিচে লেগে থাকে — footer এ পৌঁছালে সরে যায় */}
       <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">

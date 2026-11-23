@@ -30,7 +30,7 @@ const ReviewActions = ({ review, onChange }) => {
       } else {
         await flag({ id: review._id, note: text }).unwrap();
         onChange({ ...review, isFlagged: true });
-        toast.success("জানানো হয়েছে — HouseOne দেখবে");
+        toast.success("জানানো হয়েছে — Grihox দেখবে");
       }
       setMode(null);
       setText("");
@@ -73,7 +73,7 @@ const ReviewActions = ({ review, onChange }) => {
       {review.isFlagged ? (
         <span className="inline-flex items-center gap-1 text-xs text-muted">
           <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-          HouseOne-কে জানানো হয়েছে
+          Grihox-কে জানানো হয়েছে
         </span>
       ) : (
         <Button size="sm" variant="ghost" onClick={() => setMode("flag")}>

@@ -36,13 +36,13 @@ const ContractVerifyPage = () => {
         <Card className="flex flex-col items-center gap-2 py-10 text-center">
           <X className="h-10 w-10 text-danger" strokeWidth={1.5} aria-hidden="true" />
           <h1 className="text-lg font-semibold">এই চুক্তি পাওয়া যায়নি</h1>
-          <p className="text-sm text-muted">QR code টি HouseOne এর কোনো চুক্তির সাথে মেলেনি।</p>
+          <p className="text-sm text-muted">QR code টি Grihox এর কোনো চুক্তির সাথে মেলেনি।</p>
         </Card>
       ) : (
         <Card data-contract-verify className="flex flex-col gap-3">
           <div className="flex flex-col items-center gap-2 text-center">
             <BadgeCheck className="h-12 w-12 text-success" strokeWidth={1.5} aria-hidden="true" />
-            <h1 className="text-lg font-bold">চুক্তিটি HouseOne এ নথিভুক্ত</h1>
+            <h1 className="text-lg font-bold">চুক্তিটি Grihox এ নথিভুক্ত</h1>
             <Badge variant={isEnded ? "primary" : isExpired ? "warning" : "success"}>{isEnded ? "দোকান ছেড়ে দিয়েছেন" : isExpired ? "মেয়াদ শেষ" : "চলমান"}</Badge>
           </div>
           <dl className="divide-y divide-border">

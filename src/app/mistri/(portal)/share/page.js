@@ -16,7 +16,7 @@ const MistriSharePage = () => {
   if (!profile) return null;
 
   const link = `${window.location.origin}${mistriPath(profile)}`;
-  const shareText = `${profile.name} — ${workNames(profile.workTypes)}\n${profile.areaName}\nHouseOne এ দেখুন: ${link}`;
+  const shareText = `${profile.name} — ${workNames(profile.workTypes)}\n${profile.areaName}\nGrihox এ দেখুন: ${link}`;
 
   const handleCopy = async () => {
     try {

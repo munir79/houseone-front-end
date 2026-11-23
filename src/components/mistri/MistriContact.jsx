@@ -16,7 +16,7 @@ const MistriContact = ({ code, name, compact = false }) => {
     try {
       const contact = await revealMistri(code, via);
       if (via === "call") window.location.href = `tel:${contact.phone}`;
-      else window.open(whatsappLink(contact.whatsapp, `আসসালামু আলাইকুম ${name}, HouseOne থেকে দেখে যোগাযোগ করছি।`), "_blank", "noopener");
+      else window.open(whatsappLink(contact.whatsapp, `আসসালামু আলাইকুম ${name}, Grihox থেকে দেখে যোগাযোগ করছি।`), "_blank", "noopener");
     } catch (err) {
       toast.error(err.message || "নম্বর আনা যায়নি। আবার চেষ্টা করুন।");
     } finally {

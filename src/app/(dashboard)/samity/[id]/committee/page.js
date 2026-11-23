@@ -71,7 +71,7 @@ const InviteModal = ({ samity, onClose }) => {
           <RolePicker samity={samity} selected={roles} onChange={setRoles} />
           <p className="text-xs text-muted">কোনো পদ না বাছলে &quot;কমিটির সদস্য&quot; (শুধু দেখা)।</p>
         </div>
-        <p className="text-xs text-muted">এই email এ HouseOne account থাকলে notification যাবে, না থাকলে email। ৭ দিনের মধ্যে গ্রহণ করতে হবে।</p>
+        <p className="text-xs text-muted">এই email এ Grihox account থাকলে notification যাবে, না থাকলে email। ৭ দিনের মধ্যে গ্রহণ করতে হবে।</p>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={onClose}>
             Cancel

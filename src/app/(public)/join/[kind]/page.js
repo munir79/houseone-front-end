@@ -18,7 +18,7 @@ const KINDS = {
 
 export async function generateMetadata({ params }) {
   const { kind } = await params;
-  return { title: KINDS[kind] ? `${KINDS[kind].title} · HouseOne` : "HouseOne", robots: { index: false } };
+  return { title: KINDS[kind] ? `${KINDS[kind].title} · Grihox` : "Grihox", robots: { index: false } };
 }
 
 // যে portal এখনো চালু হয়নি — সেবাদাতার আগাম নাম লেখানো

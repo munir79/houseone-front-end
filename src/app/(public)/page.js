@@ -39,7 +39,7 @@ const features = [
 ];
 
 const steps = [
-  { title: "Add your house", text: "Enter your floors and flats. HouseOne creates the list for you." },
+  { title: "Add your house", text: "Enter your floors and flats. Grihox creates the list for you." },
   { title: "Add your tenants", text: "Fill it in yourself, or send a form link for the tenant to complete." },
   { title: "Collect rent and send receipts", text: "Create all bills with one click every month and track what comes in." },
 ];
@@ -81,7 +81,7 @@ export default function HomePage() {
       <section data-everyone className="py-14 md:py-20">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-tight">HouseOne-এ সবার জন্য জায়গা</h2>
+            <h2 className="text-3xl font-bold tracking-tight">Grihox-এ সবার জন্য জায়গা</h2>
             <p className="mt-2 text-muted">বাড়ির হিসাব রাখুন, কাছের মিস্ত্রি খুঁজুন — অথবা নিজেই সেবা দিন।</p>
           </div>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -140,7 +140,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight">Start in three simple steps</h2>
-            <p className="mt-3 text-muted">No training needed. If you can use WhatsApp, you can use HouseOne.</p>
+            <p className="mt-3 text-muted">No training needed. If you can use WhatsApp, you can use Grihox.</p>
           </div>
 
           <ol className="mt-10 grid gap-6 md:grid-cols-3">

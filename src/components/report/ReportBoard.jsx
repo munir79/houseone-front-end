@@ -126,7 +126,7 @@ const ReportBoard = ({ properties, initialHouse }) => {
   const handleExcel = () => {
     const { summary } = report;
     const blank = [""];
-    downloadCsv(`${fileBase}.csv`, ["HouseOne Report", report.isAll ? "All houses" : report.houses.map(({ name }) => name).join(", "), `${range.from} to ${range.to}`], [
+    downloadCsv(`${fileBase}.csv`, ["Grihox Report", report.isAll ? "All houses" : report.houses.map(({ name }) => name).join(", "), `${range.from} to ${range.to}`], [
       blank,
       ["Profit and loss"],
       ...summary.incomeBreakdown.map(({ label, amount }) => ["Income", label, amount]),

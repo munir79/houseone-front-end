@@ -169,7 +169,7 @@ export const formatPhone = (phone) => `${phone.slice(0, 5)}-${phone.slice(5)}`;
 export const whatsappLink = (phone, text) => `https://wa.me/88${phone}?text=${encodeURIComponent(text)}`;
 
 export const contactMessage = (listing, url) =>
-  `আসসালামু আলাইকুম, HouseOne-এ আপনার ${listing.area}-এর ${listingTitle(listing)}টি (${formatMoney(listing.rent)}) দেখলাম। এটা কি এখনো খালি আছে?\n${url}`;
+  `আসসালামু আলাইকুম, Grihox-এ আপনার ${listing.area}-এর ${listingTitle(listing)}টি (${formatMoney(listing.rent)}) দেখলাম। এটা কি এখনো খালি আছে?\n${url}`;
 
 export const listingShareText = (listing) => `${listingTitle(listing)} ভাড়া · ${listing.area}, ${listing.city} · ${formatMoney(listing.rent)}/মাস`;
 

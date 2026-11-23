@@ -212,7 +212,7 @@ const DataSection = () => {
     try {
       const data = (await loadData().unwrap()).data;
       const blank = [""];
-      downloadCsv(`HouseOne-data-${data.exportedAt.slice(0, 10)}.csv`, ["HouseOne data export", formatDate(data.exportedAt)], [
+      downloadCsv(`Grihox-data-${data.exportedAt.slice(0, 10)}.csv`, ["Grihox data export", formatDate(data.exportedAt)], [
         blank,
         ["Properties"],
         ["Name", "Area", "City", "Address", "Floors"],

@@ -19,7 +19,7 @@ const MistriAuthShell = ({ title, subtitle, children }) => {
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-background px-4 py-8">
-      <Link href="/" className="flex items-center gap-2" aria-label="HouseOne">
+      <Link href="/" className="flex items-center gap-2" aria-label="Grihox">
         <Logo />
         <MistriBadge />
       </Link>

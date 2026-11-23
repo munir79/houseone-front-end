@@ -86,7 +86,7 @@ const MistriShell = ({ children }) => {
       <div className="min-h-screen bg-background">
         <header className="sticky top-0 z-30 border-b border-border bg-surface">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-            <Link href="/mistri" className="flex items-center gap-2" aria-label="HouseOne মিস্ত্রি">
+            <Link href="/mistri" className="flex items-center gap-2" aria-label="Grihox মিস্ত্রি">
               <Logo />
               <MistriBadge />
             </Link>

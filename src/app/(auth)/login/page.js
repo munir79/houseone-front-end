@@ -65,7 +65,7 @@ const OwnerLoginForm = () => {
           অন্য ধরনের account
         </Link>
         <h1 className="text-2xl font-bold">Welcome back</h1>
-        <p className="mt-1 text-sm text-muted">Sign in to your HouseOne account</p>
+        <p className="mt-1 text-sm text-muted">Sign in to your Grihox account</p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">

@@ -191,7 +191,7 @@ const SamityViewPage = () => {
 
       <p className="flex items-center justify-center gap-1.5 pb-4 text-center text-xs text-muted">
         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-        শুধু দেখার জন্য · কোনো দোকানের বাকি বা কারও ব্যক্তিগত তথ্য এখানে দেখানো হয় না · HouseOne
+        শুধু দেখার জন্য · কোনো দোকানের বাকি বা কারও ব্যক্তিগত তথ্য এখানে দেখানো হয় না · Grihox
       </p>
     </main>
   );

@@ -1,7 +1,7 @@
 import ComingSoonFind from "@/components/public/ComingSoonFind";
 
 export const metadata = {
-  title: "পিকআপ ও ট্রাক ভাড়া · HouseOne",
+  title: "পিকআপ ও ট্রাক ভাড়া · Grihox",
   description: "বাসা বদল বা মালামাল আনা-নেওয়ার জন্য কাছের ভ্যান, পিকআপ আর ট্রাক — শিগগির আসছে।",
   alternates: { canonical: "/find-vehicle" },
 };

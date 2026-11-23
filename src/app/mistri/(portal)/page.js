@@ -76,7 +76,7 @@ const MistriDashboardPage = () => {
           <div className="min-w-0">
             <p className="font-bold">{profile.hiddenReason === "suspended" ? "আপনার প্রোফাইল বন্ধ করা হয়েছে" : "আপনার প্রোফাইল যাচাই হচ্ছে"}</p>
             <p className="text-sm">
-              {profile.hiddenReason === "suspended" ? "গ্রাহকের অভিযোগ যাচাই করে প্রোফাইল খোঁজা থেকে সরানো হয়েছে।" : "কয়েকজন গ্রাহক রিপোর্ট করেছেন। HouseOne যাচাই শেষ না করা পর্যন্ত খোঁজায় দেখাবে না। আপনার account আর তথ্য ঠিক থাকবে।"}
+              {profile.hiddenReason === "suspended" ? "গ্রাহকের অভিযোগ যাচাই করে প্রোফাইল খোঁজা থেকে সরানো হয়েছে।" : "কয়েকজন গ্রাহক রিপোর্ট করেছেন। Grihox যাচাই শেষ না করা পর্যন্ত খোঁজায় দেখাবে না। আপনার account আর তথ্য ঠিক থাকবে।"}
             </p>
           </div>
         </div>
