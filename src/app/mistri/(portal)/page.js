@@ -52,7 +52,7 @@ const MistriHomePage = () => {
         <p className="mt-1 flex items-center gap-1 text-sm text-muted">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0 wrap-break-word">
-            {profile.areaName} · {toBanglaNumber(profile.radiusKm)} কিমি পর্যন্ত
+            {profile.areaName} ও আশেপাশে · {toBanglaNumber(profile.radiusKm)} কিমি পর্যন্ত
           </span>
         </p>
       </div>

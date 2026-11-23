@@ -1,7 +1,6 @@
 "use client";
 
 import MistriProfileForm from "@/components/mistri/MistriProfileForm";
-import Card from "@/components/ui/Card";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 import { useGetMyMistriProfileQuery } from "@/redux/features/mistri/mistriApi";
 
@@ -14,10 +13,10 @@ const MistriProfilePage = () => {
   return (
     <>
       <div>
-        <h1 className="text-xl font-bold">আমার প্রোফাইল</h1>
+        <h1 className="text-2xl font-bold">আমার প্রোফাইল</h1>
         <p className="mt-1 text-sm text-muted">যত বেশি তথ্য আর কাজের ছবি, তত বেশি মানুষ ফোন করেন।</p>
       </div>
-      <Card>{profile && <MistriProfileForm key={profile.updatedAt} profile={profile} account={account?.data} />}</Card>
+      {profile && <MistriProfileForm key={profile.updatedAt} profile={profile} account={account?.data} />}
     </>
   );
 };

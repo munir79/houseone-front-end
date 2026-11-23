@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Loader2, Plus } from "lucide-react";
+import { AppWindow, ArrowUpDown, Bath, BrickWall, Bug, Cctv, Check, Droplets, Fence, Flame, Grid3x3, Hammer, Loader2, Paintbrush, Plus, Refrigerator, SatelliteDish, Snowflake, Sparkles, Waves, Wrench, Zap } from "lucide-react";
 import { toast } from "sonner";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -13,6 +13,28 @@ import { PUBLIC_MISTRIS } from "@/utils/url";
 
 export const MAX_WORK_TYPES = 6;
 const DEBOUNCE_MS = 300;
+
+// শুরুর তালিকার ধরনের icon — নিজে যোগ করা ধরনে সাধারণ যন্ত্র
+const WORK_ICONS = {
+  Electrician: Zap,
+  Plumber: Droplets,
+  Gas: Flame,
+  AC: Snowflake,
+  Painter: Paintbrush,
+  Carpenter: Hammer,
+  Mason: BrickWall,
+  Tiles: Grid3x3,
+  "Thai glass": AppWindow,
+  Lift: ArrowUpDown,
+  "Water tank and pump": Waves,
+  "CCTV and internet": Cctv,
+  Cleaner: Sparkles,
+  "Pest control": Bug,
+  "Fridge and washing machine": Refrigerator,
+  "Grill and welding": Fence,
+  "Dish line": SatelliteDish,
+  Sanitary: Bath,
+};
 
 // কী কাজ করেন — বড় বোতাম; তালিকায় না থাকলে নিজে যোগ, কাছাকাছি নাম আগে দেখায়
 const WorkTypePicker = ({ selected, onChange }) => {
@@ -62,6 +84,7 @@ const WorkTypePicker = ({ selected, onChange }) => {
       <div className="flex flex-wrap gap-2">
         {shown.map((type) => {
           const picked = isPicked(type._id);
+          const Icon = picked ? Check : (WORK_ICONS[type.nameEn] ?? Wrench);
           return (
             <button
               key={type._id}
@@ -70,11 +93,11 @@ const WorkTypePicker = ({ selected, onChange }) => {
               data-work-type={type.name}
               onClick={() => toggle(type)}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors md:min-h-10",
-                picked ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-foreground hover:border-primary"
+                "inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors md:min-h-10",
+                picked ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-surface text-foreground hover:border-primary hover:bg-primary-soft"
               )}
             >
-              {picked && <Check className="h-4 w-4" aria-hidden="true" />}
+              <Icon className={cn("h-4 w-4 shrink-0", !picked && "text-muted")} aria-hidden="true" />
               {type.name}
             </button>
           );

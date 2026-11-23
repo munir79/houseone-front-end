@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import MistriProfileForm from "@/components/mistri/MistriProfileForm";
-import Card from "@/components/ui/Card";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 import { useGetMyMistriProfileQuery } from "@/redux/features/mistri/mistriApi";
 
@@ -22,12 +21,11 @@ const MistriSetupPage = () => {
   return (
     <>
       <div>
-        <h1 className="text-xl font-bold">প্রোফাইল চালু করুন</h1>
-        <p className="mt-1 text-sm text-muted">কী কাজ করেন আর কোথায় — এটুকু দিলেই কাছের মানুষ আপনাকে খুঁজে পাবেন। ছবি আর বাকি তথ্য পরে দিতে পারবেন।</p>
+        <p className="text-sm font-semibold text-primary">মাত্র ২ ধাপ · ২ মিনিট</p>
+        <h1 className="mt-1 text-2xl font-bold">প্রোফাইল চালু করুন</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted">কী কাজ করেন আর কোথায় — এটুকু দিলেই কাছের মানুষ আপনাকে খুঁজে পাবেন। ছবি আর বাকি তথ্য পরে দিতে পারবেন।</p>
       </div>
-      <Card>
-        <MistriProfileForm profile={null} account={account?.data} isSetup />
-      </Card>
+      <MistriProfileForm profile={null} account={account?.data} isSetup />
     </>
   );
 };

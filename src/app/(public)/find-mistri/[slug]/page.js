@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
   const mistri = await getMistri(slug);
   if (!mistri) return { title: "মিস্ত্রি" };
   const title = `${mistri.name} — ${workNames(mistri.workTypes)} · ${mistri.areaName}`;
-  const description = (mistri.about || `${mistri.areaName} ও ${toBanglaNumber(mistri.radiusKm)} কিমির মধ্যে কাজ করেন। সরাসরি কল বা WhatsApp।`).slice(0, 200);
+  const description = (mistri.about || `${mistri.areaName} ও আশেপাশে ${toBanglaNumber(mistri.radiusKm)} কিমির মধ্যে কাজ করেন। সরাসরি কল বা WhatsApp।`).slice(0, 200);
   return { title, description, alternates: { canonical: mistriPath(mistri) }, openGraph: { title, description, type: "profile", ...(mistri.photo ? { images: [{ url: mistri.photo }] } : {}) } };
 }
 
@@ -62,7 +62,7 @@ export default async function MistriPage({ params }) {
 
       <ul className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4">
         <Fact icon={MapPin}>
-          {mistri.areaName} · {toBanglaNumber(mistri.radiusKm)} কিমির মধ্যে যান
+          {mistri.areaName} ও আশেপাশে · {toBanglaNumber(mistri.radiusKm)} কিমির মধ্যে যান
         </Fact>
         {hoursText(mistri.hours) && <Fact icon={Clock}>{hoursText(mistri.hours)}</Fact>}
         <Fact icon={Wallet}>{mistri.visitCharge !== null ? `ভিজিট চার্জ ${formatMoney(mistri.visitCharge)} থেকে` : "দাম কাজ দেখে ফোনে জানাবেন"}</Fact>

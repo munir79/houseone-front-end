@@ -41,6 +41,8 @@ const MistriShell = ({ children }) => {
   const { data: mine, isLoading: isProfileLoading, isFetching } = useGetMyMistriProfileQuery(undefined, { skip: !isMistri });
   const profile = mine?.data;
   const isSetup = pathname === "/mistri/setup";
+  // ফর্মের পাতায় ডানে preview — তাই চওড়া
+  const width = isSetup || pathname === "/mistri/profile" ? "max-w-5xl" : "max-w-3xl";
   // সেভের পরে নতুন তথ্য আসার আগে পুরনো "প্রোফাইল নেই" দেখে setup এ ফেরত পাঠায় না
   const needsSetup = isMistri && !isProfileLoading && !isFetching && mine && !profile;
 
@@ -83,7 +85,7 @@ const MistriShell = ({ children }) => {
   return (
     <div className="min-h-screen bg-background pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8">
       <header className="sticky top-0 z-30 border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
+        <div className={cn("mx-auto flex items-center justify-between gap-3 px-4 py-3", width)}>
           <Link href="/mistri" className="flex items-center gap-2" aria-label="HouseOne মিস্ত্রি">
             <Logo />
             <MistriBadge />
@@ -105,7 +107,7 @@ const MistriShell = ({ children }) => {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-5">{children}</main>
+      <main className={cn("mx-auto flex w-full flex-col gap-4 px-4 py-5", width)}>{children}</main>
 
       {!isSetup && (
         <nav data-mistri-bottom-nav aria-label="মিস্ত্রি menu" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">

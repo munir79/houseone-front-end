@@ -1,6 +1,18 @@
 import { toBanglaNumber } from "./toBanglaNumber";
 
-export const RADIUS_OPTIONS = [2, 5, 10, 20].map((km) => ({ value: String(km), label: `${toBanglaNumber(km)} কিলোমিটার পর্যন্ত` }));
+// কত দূর যান — মিস্ত্রির ভাষায়, km ছোট করে
+export const RADIUS_OPTIONS = [
+  { km: 2, label: "শুধু আশেপাশে", hint: "হেঁটে বা রিকশায় যতদূর" },
+  { km: 5, label: "নিজের এলাকা জুড়ে", hint: "বেশিরভাগ মিস্ত্রি এটা বাছেন" },
+  { km: 10, label: "আশেপাশের কয়েকটা এলাকা", hint: "বাসে বা বাইকে" },
+  { km: 20, label: "প্রায় পুরো শহর", hint: "দূরেও যেতে রাজি" },
+];
+export const radiusLabel = (km) => RADIUS_OPTIONS.find((option) => option.km === km)?.label ?? "";
+export const MAX_AREAS = 5;
+
+// খোঁজার লম্বা নাম থেকে এলাকার নাম — "Mirpur 10, Dhaka, Bangladesh" → "Mirpur 10"
+export const areaShortName = (label = "") => label.split(",")[0].trim().slice(0, 60);
+
 export const WEEK_DAYS = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
 
 // মিনিট → "সকাল ৮:০০"
