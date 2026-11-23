@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, BadgeCheck, BarChart3, Check, ChevronRight, ExternalLink, Gauge, MapPin, QrCode, Star } from "lucide-react";
-import MistriBusyToggle from "@/components/mistri/MistriBusyToggle";
+import BusyToggle from "@/components/provider/BusyToggle";
 import Card from "@/components/ui/Card";
 import LinkButton from "@/components/ui/LinkButton";
 import { cn } from "@/lib/cn";
@@ -82,7 +82,7 @@ const MistriDashboardPage = () => {
         </div>
       )}
 
-      <MistriBusyToggle isBusy={profile.isBusy} />
+      <BusyToggle isBusy={profile.isBusy} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard icon={Gauge} label="প্রোফাইল পূরণ">

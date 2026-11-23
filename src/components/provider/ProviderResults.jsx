@@ -3,16 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { MapPin, SearchX } from "lucide-react";
 import MistriCard from "@/components/mistri/MistriCard";
+import VehicleCard from "@/components/vehicle/VehicleCard";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
-import { fetchMistris } from "@/lib/publicMistri";
+import { PROVIDER_PUBLIC_APIS } from "@/lib/providerPublicApis";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 
 // ২০০ জনের পরে — আরও না এনে খুঁজতে বলা
 const MAX_PAGES = 10;
 
+// কোন খোঁজার কার্ড আর লেখা
+const KINDS = {
+  mistri: { Card: ({ row }) => <MistriCard mistri={row} />, ranked: "সারা দেশ — কাজ নিচ্ছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে আপনার এলাকা দিন — কাছের মিস্ত্রিরা আগে দেখাবে।" },
+  vehicle: { Card: ({ row }) => <VehicleCard owner={row} />, ranked: "সারা দেশ — খালি আছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে কোথা থেকে মাল তুলবেন দিন — কাছের গাড়িওয়ালারা আগে দেখাবে।" },
+};
+
 // খোঁজার ফল — প্রথম ২০ জন Server থেকে; নিচে পৌঁছালে পরের ২০ জন নিজে আসে, বোতামও থাকে
-const MistriResults = ({ initial, query, isNearby }) => {
+// kind — "mistri" বা "vehicle"
+const ProviderResults = ({ kind = "mistri", initial, query, isNearby }) => {
+  const { Card, ranked, hint } = KINDS[kind];
   const [items, setItems] = useState(initial.data);
   const [next, setNext] = useState(initial.nextCursor);
   const [pages, setPages] = useState(1);
@@ -26,7 +35,7 @@ const MistriResults = ({ initial, query, isNearby }) => {
     setIsLoading(true);
     setError(false);
     try {
-      const page = await fetchMistris(`${query ? `${query}&` : ""}cursor=${encodeURIComponent(next)}`, { fresh: true });
+      const page = await PROVIDER_PUBLIC_APIS[kind].fetchList(`${query ? `${query}&` : ""}cursor=${encodeURIComponent(next)}`, { fresh: true });
       setItems((prev) => [...prev, ...page.data.filter((row) => !prev.some((item) => item.code === row.code))]);
       setNext(page.nextCursor);
       setPages((count) => count + 1);
@@ -64,17 +73,17 @@ const MistriResults = ({ initial, query, isNearby }) => {
     <div className="flex flex-col gap-4">
       <p data-results-summary className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
         <span className="font-semibold text-foreground">{next ? "২০+ জন" : `${toBanglaNumber(items.length)} জন`}</span>
-        <span>· {isNearby ? "কাছের আগে" : "সারা দেশ — কাজ নিচ্ছেন, যাচাই করা আর ভালো রেটিং আগে"}</span>
+        <span>· {isNearby ? "কাছের আগে" : ranked}</span>
       </p>
       {!isNearby && (
         <p data-nearby-hint className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2.5 text-sm text-primary">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-          উপরে আপনার এলাকা দিন — কাছের মিস্ত্রিরা আগে দেখাবে।
+          {hint}
         </p>
       )}
       <div data-mistri-results className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((mistri) => (
-          <MistriCard key={mistri.code} mistri={mistri} />
+        {items.map((row) => (
+          <Card key={row.code} row={row} />
         ))}
       </div>
       <div ref={endRef} aria-hidden="true" />
@@ -89,4 +98,4 @@ const MistriResults = ({ initial, query, isNearby }) => {
   );
 };
 
-export default MistriResults;
+export default ProviderResults;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck, MapPin, Star } from "lucide-react";
-import MistriContact from "@/components/mistri/MistriContact";
+import ProviderContact from "@/components/provider/ProviderContact";
 import { formatMoney } from "@/lib/formatMoney";
 import { mistriPath, workNames } from "@/lib/mistriOptions";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
@@ -45,7 +45,7 @@ const MistriCard = ({ mistri }) => (
       <span>{mistri.visitCharge !== null && mistri.visitCharge !== undefined ? `ভিজিট ${formatMoney(mistri.visitCharge)} থেকে` : "দাম ফোনে জানাবেন"}</span>
       {mistri.isBusy && <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">এখন ব্যস্ত</span>}
     </div>
-    <MistriContact code={mistri.code} name={mistri.name} compact />
+    <ProviderContact code={mistri.code} name={mistri.name} compact />
   </article>
 );
 

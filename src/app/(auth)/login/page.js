@@ -11,6 +11,7 @@ import Input from "@/components/ui/Input";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { setToken } from "@/lib/authStorage";
 import { getErrorMessage } from "@/lib/getErrorMessage";
+import { WRONG_PORTALS } from "@/lib/portals";
 import { useSignInMutation } from "@/redux/features/auth/authApi";
 import { landingPath } from "@/lib/navigation";
 
@@ -20,7 +21,7 @@ const OwnerLoginForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
-  const [isMistriAccount, setIsMistriAccount] = useState(false);
+  const [wrongPortal, setWrongPortal] = useState(null);
 
   const [signIn, { isLoading }] = useSignInMutation();
 
@@ -37,7 +38,7 @@ const OwnerLoginForm = () => {
     if (!validate()) return;
 
     try {
-      setIsMistriAccount(false);
+      setWrongPortal(null);
       const response = await signIn({ email, password, portal: "owner" }).unwrap();
       setToken(response.data.token);
       toast.success("Login successful!");
@@ -48,9 +49,9 @@ const OwnerLoginForm = () => {
         router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
         return;
       }
-      // মিস্ত্রির account — তাঁদের portal আলাদা
-      if (err?.data?.code === "WRONG_PORTAL_MISTRI") {
-        setIsMistriAccount(true);
+      // মিস্ত্রি বা গাড়িওয়ালার account — তাঁদের portal আলাদা
+      if (WRONG_PORTALS[err?.data?.code]) {
+        setWrongPortal(WRONG_PORTALS[err.data.code]);
         return;
       }
       toast.error(getErrorMessage(err, "Login failed. Please try again."));
@@ -95,11 +96,11 @@ const OwnerLoginForm = () => {
           error={errors.password}
         />
 
-        {isMistriAccount && (
+        {wrongPortal && (
           <p data-wrong-portal className="rounded-xl border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm text-warning-foreground">
-            এটা মিস্ত্রি account।{" "}
-            <Link href="/mistri/login" className="font-semibold underline">
-              মিস্ত্রি portal-এ login করুন
+            {wrongPortal.text}{" "}
+            <Link href={wrongPortal.link} className="font-semibold underline">
+              {wrongPortal.action}
             </Link>
           </p>
         )}

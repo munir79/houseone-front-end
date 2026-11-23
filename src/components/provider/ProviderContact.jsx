@@ -5,18 +5,19 @@ import { Loader2, MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { whatsappLink } from "@/lib/mistriOptions";
-import { revealMistri } from "@/lib/publicMistri";
+import { PROVIDER_PUBLIC_APIS } from "@/lib/providerPublicApis";
 
 // নম্বর চাপলে তবেই আসে — script দিয়ে সবার নম্বর তোলা আটকাতে
-const MistriContact = ({ code, name, compact = false }) => {
+// kind — "mistri" বা "vehicle"; message — WhatsApp এ আগে থেকে লেখা (না দিলে সাধারণ সালাম)
+const ProviderContact = ({ kind = "mistri", code, name, message, compact = false }) => {
   const [busy, setBusy] = useState(null);
 
   const open = async (via) => {
     setBusy(via);
     try {
-      const contact = await revealMistri(code, via);
+      const contact = await PROVIDER_PUBLIC_APIS[kind].reveal(code, via);
       if (via === "call") window.location.href = `tel:${contact.phone}`;
-      else window.open(whatsappLink(contact.whatsapp, `আসসালামু আলাইকুম ${name}, Grihox থেকে দেখে যোগাযোগ করছি।`), "_blank", "noopener");
+      else window.open(whatsappLink(contact.whatsapp, message || `আসসালামু আলাইকুম ${name}, Grihox থেকে দেখে যোগাযোগ করছি।`), "_blank", "noopener");
     } catch (err) {
       toast.error(err.message || "নম্বর আনা যায়নি। আবার চেষ্টা করুন।");
     } finally {
@@ -39,4 +40,4 @@ const MistriContact = ({ code, name, compact = false }) => {
   );
 };
 
-export default MistriContact;
+export default ProviderContact;

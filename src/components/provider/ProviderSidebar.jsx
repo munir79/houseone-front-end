@@ -7,16 +7,17 @@ import { Gift } from "lucide-react";
 import { NavItem } from "@/components/layout/Sidebar";
 import Logo from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
-import { MISTRI_NAV } from "@/lib/mistriNav";
 import { isNavActive } from "@/lib/navigation";
+import { useProviderPortal } from "@/components/provider/ProviderPortal";
 
-// মিস্ত্রির sidebar — বাড়িওয়ালার মতো একই চেহারা, শুধু মিস্ত্রির menu
-const MistriSidebar = ({ isCollapsed }) => {
+// সেবাদাতার sidebar — বাড়িওয়ালার মতো একই চেহারা, শুধু নিজের portal এর menu
+const ProviderSidebar = ({ isCollapsed }) => {
   const pathname = usePathname();
+  const portal = useProviderPortal();
 
   return (
     <aside
-      data-mistri-sidebar
+      data-portal-sidebar
       className={cn(
         "fixed inset-y-0 left-0 isolate z-30 hidden flex-col gap-3 overflow-hidden bg-sidebar p-3 transition-[width] duration-200 md:flex",
         isCollapsed ? "w-20" : "w-68"
@@ -25,13 +26,13 @@ const MistriSidebar = ({ isCollapsed }) => {
       <Image src="/images/dashboard/sidenavbar.jpg" alt="" fill sizes="900px" className="-z-20 object-cover object-[72%_100%]" />
       <div className="absolute inset-0 -z-10 bg-linear-to-b from-sidebar via-sidebar/80 to-sidebar/10" />
 
-      <Link href="/mistri" aria-label="ড্যাশবোর্ডে যান" className={cn("flex w-fit flex-col gap-1.5 pt-2 pb-1", isCollapsed ? "self-center" : "px-2")}>
+      <Link href={portal.base} aria-label="ড্যাশবোর্ডে যান" className={cn("flex w-fit flex-col gap-1.5 pt-2 pb-1", isCollapsed ? "self-center" : "px-2")}>
         <Logo light iconOnly={isCollapsed} />
-        {!isCollapsed && <span className="w-fit rounded-full bg-sidebar-accent/20 px-2 py-0.5 text-xs font-semibold text-sidebar-foreground">মিস্ত্রি portal</span>}
+        {!isCollapsed && <span className="w-fit rounded-full bg-sidebar-accent/20 px-2 py-0.5 text-xs font-semibold text-sidebar-foreground">{portal.portalLabel}</span>}
       </Link>
 
-      <nav aria-label="মিস্ত্রি menu" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
-        {MISTRI_NAV.map((item) => (
+      <nav aria-label={`${portal.label} menu`} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
+        {portal.nav.map((item) => (
           <NavItem key={item.href} {...item} isActive={isNavActive(pathname, item)} isCollapsed={isCollapsed} />
         ))}
       </nav>
@@ -49,4 +50,4 @@ const MistriSidebar = ({ isCollapsed }) => {
   );
 };
 
-export default MistriSidebar;
+export default ProviderSidebar;

@@ -15,6 +15,7 @@ import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
 import { clearAuth, getToken } from "@/lib/authStorage";
 import { cn } from "@/lib/cn";
 import { getErrorMessage } from "@/lib/getErrorMessage";
+import { HOME_OF } from "@/lib/portals";
 import { apiSlice } from "@/redux/api/apiSlice";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 import RealtimeSync from "@/socket/RealtimeSync";
@@ -33,11 +34,12 @@ const AppLayout = ({ children }) => {
     if (!getToken()) router.replace("/login");
   }, [router]);
 
-  // মিস্ত্রির account — বাড়িওয়ালার app নয়, নিজের portal এ
-  const isMistri = data?.data?.accountType === "mistri";
+  // মিস্ত্রি বা গাড়িওয়ালার account — বাড়িওয়ালার app নয়, নিজের portal এ
+  const accountType = data?.data?.accountType ?? "owner";
+  const isMistri = accountType !== "owner";
   useEffect(() => {
-    if (isMistri) router.replace("/mistri");
-  }, [isMistri, router]);
+    if (isMistri) router.replace(HOME_OF[accountType] ?? "/dashboard");
+  }, [isMistri, accountType, router]);
 
   // কী ভাড়া দেন এখনো বাছেননি — প্রথমবার স্বাগত পাতা
   const needsWelcome = !!data && !isMistri && (data.data?.assetTypes ?? []).length === 0;

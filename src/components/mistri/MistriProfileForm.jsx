@@ -6,9 +6,9 @@ import { ArrowLeft, ArrowRight, Check, MapPin, Star } from "lucide-react";
 import { toast } from "sonner";
 import { MistriAvatar } from "@/components/mistri/MistriCard";
 import ServiceAreaPicker from "@/components/mistri/ServiceAreaPicker";
+import { Panel, Stepper } from "@/components/provider/FormParts";
 import WorkTypePicker from "@/components/mistri/WorkTypePicker";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import Checkbox from "@/components/ui/Checkbox";
 import Input from "@/components/ui/Input";
 import MultiImageUpload from "@/components/ui/MultiImageUpload";
@@ -41,37 +41,6 @@ const initialOf = (profile, account) => ({
 
 const areasOf = (profile) => (profile?.areas ?? []).map(({ name, location }) => ({ name, lat: location.coordinates[1], lng: location.coordinates[0] }));
 const cleanPhone = (value) => value.replace(/[\s-]/g, "");
-
-// ফর্মের এক একটা ভাগ — শিরোনাম, ছোট ব্যাখ্যা, তারপর ঘর
-const Panel = ({ title, hint, children }) => (
-  <Card className="flex flex-col gap-4">
-    <div>
-      <h2 className="text-base font-bold">{title}</h2>
-      {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
-    </div>
-    {children}
-  </Card>
-);
-
-// উপরে ধাপের চিহ্ন — ①──②
-const Stepper = ({ step }) => (
-  <ol data-stepper className="flex items-center gap-3" aria-label="ধাপ">
-    {STEPS.map((label, index) => {
-      const number = index + 1;
-      const isDone = number < step;
-      const isCurrent = number === step;
-      return (
-        <li key={label} aria-current={isCurrent ? "step" : undefined} className={cn("flex min-w-0 items-center gap-2", index < STEPS.length - 1 && "flex-1")}>
-          <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold", isDone || isCurrent ? "bg-primary text-primary-foreground" : "border border-border bg-surface text-muted")}>
-            {isDone ? <Check className="h-4 w-4" aria-hidden="true" /> : toBanglaNumber(number)}
-          </span>
-          <span className={cn("truncate text-sm font-semibold", isCurrent ? "text-foreground" : "text-muted", !isCurrent && "hidden sm:inline")}>{label}</span>
-          {index < STEPS.length - 1 && <span className={cn("h-0.5 min-w-6 flex-1 rounded-full", isDone ? "bg-primary" : "bg-border")} aria-hidden="true" />}
-        </li>
-      );
-    })}
-  </ol>
-);
 
 // লিখতে লিখতে — গ্রাহক খোঁজার তালিকায় যেমন দেখবেন
 const MistriPreview = ({ name, photo, workTypes, areas, radiusKm, visitCharge, experienceYears }) => {
@@ -217,7 +186,7 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
     // sidebar থাকলে জায়গা কম — প্রোফাইল পাতায় preview পাশে আসে আরও বড় পর্দায়
     <div className={cn("grid gap-6", isSetup ? "lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:items-start" : "xl:grid-cols-[minmax(0,1fr)_18.5rem] xl:items-start")}>
       <form data-mistri-form data-step={isSetup ? step : undefined} onSubmit={handleSubmit} noValidate className="flex min-w-0 flex-col gap-4">
-        {isSetup && <Stepper step={step} />}
+        {isSetup && <Stepper steps={STEPS} step={step} />}
 
         {showAbout && (
           <>

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Briefcase, Clock, MapPin, Star, Users, Wallet } from "lucide-react";
 import { MistriAvatar } from "@/components/mistri/MistriCard";
-import MistriContact from "@/components/mistri/MistriContact";
-import MistriFeedback from "@/components/mistri/MistriFeedback";
+import ProviderContact from "@/components/provider/ProviderContact";
+import ProviderFeedback from "@/components/provider/ProviderFeedback";
 import { formatMoney } from "@/lib/formatMoney";
 import { codeOfSlug, hoursText, mistriPath, workNames } from "@/lib/mistriOptions";
 import { fetchMistri } from "@/lib/publicMistri";
@@ -58,7 +58,7 @@ export default async function MistriPage({ params }) {
       </header>
 
       <div className="hidden md:block">
-        <MistriContact code={mistri.code} name={mistri.name} />
+        <ProviderContact code={mistri.code} name={mistri.name} />
       </div>
 
       <ul className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4">
@@ -92,13 +92,13 @@ export default async function MistriPage({ params }) {
         </section>
       )}
 
-      <MistriFeedback code={mistri.code} name={mistri.name} ratingAvg={mistri.ratingAvg} ratingCount={mistri.ratingCount} />
+      <ProviderFeedback code={mistri.code} name={mistri.name} ratingAvg={mistri.ratingAvg} ratingCount={mistri.ratingCount} />
 
       <p className="pb-2 text-xs text-muted md:pb-8">Grihox শুধু যোগাযোগ করিয়ে দেয় — কাজ আর দাম মিস্ত্রির সাথে সরাসরি ঠিক করুন।</p>
 
       {/* ফোনে পাতার নিচে লেগে থাকে — footer এ পৌঁছালে সরে যায় */}
       <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-        <MistriContact code={mistri.code} name={mistri.name} />
+        <ProviderContact code={mistri.code} name={mistri.name} />
       </div>
     </div>
   );

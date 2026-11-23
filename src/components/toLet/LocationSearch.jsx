@@ -72,7 +72,7 @@ const LocationSearch = ({ value, onChange, id = "toLetPlace", label = "লোক
   }, [isOpen]);
 
   const pick = (place) => {
-    onChange({ label: place.label, lat: place.lat, lng: place.lng, box: place.box });
+    onChange({ label: place.label, lat: place.lat, lng: place.lng, box: place.box, district: place.district });
     setIsOpen(false);
   };
 

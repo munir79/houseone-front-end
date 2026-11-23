@@ -1,0 +1,47 @@
+import { BarChart3, Images, LayoutDashboard, LifeBuoy, PhoneCall, QrCode, Settings, Star, UserRound, Wrench } from "lucide-react";
+import { mistriPath, workNames } from "@/lib/mistriOptions";
+import {
+  useFlagMistriReviewMutation,
+  useGetMistriStatsQuery,
+  useGetMyMistriProfileQuery,
+  useLazyGetMyMistriReviewsQuery,
+  useReplyMistriReviewMutation,
+  useSaveMistriPhotosMutation,
+  useSetMistriBusyMutation,
+} from "@/redux/features/mistri/mistriApi";
+
+// মিস্ত্রির portal — menu, ঠিকানা আর API; সাধারণ portal অংশগুলো এখান থেকে পড়ে
+const NAV = [
+  { label: "ড্যাশবোর্ড", href: "/mistri", icon: LayoutDashboard, exact: true },
+  { label: "আমার প্রোফাইল", href: "/mistri/profile", icon: UserRound },
+  { label: "কাজের ছবি", href: "/mistri/photos", icon: Images },
+  { label: "শেয়ার ও QR", href: "/mistri/share", icon: QrCode },
+  { label: "গ্রাহকের যোগাযোগ", href: "/mistri/contacts", icon: PhoneCall },
+  { label: "রেটিং ও রিভিউ", href: "/mistri/reviews", icon: Star },
+  { label: "হিসাব", href: "/mistri/stats", icon: BarChart3 },
+  { label: "সেটিংস", href: "/mistri/settings", icon: Settings },
+  { label: "সাহায্য", href: "/mistri/help", icon: LifeBuoy, soon: true },
+];
+
+export const MISTRI_PORTAL = {
+  accountType: "mistri",
+  base: "/mistri",
+  label: "মিস্ত্রি",
+  portalLabel: "মিস্ত্রি portal",
+  icon: Wrench,
+  nav: NAV,
+  bottomNav: NAV.slice(0, 4),
+  shortNames: { "/mistri": "হোম", "/mistri/profile": "প্রোফাইল", "/mistri/photos": "ছবি", "/mistri/share": "শেয়ার" },
+  titles: { ...Object.fromEntries(NAV.map(({ href, label }) => [href, label])), "/mistri/notifications": "নোটিশ", "/mistri/more": "আরও" },
+  publicPath: mistriPath,
+  shareText: (profile, link) => `${profile.name} — ${workNames(profile.workTypes)}\n${profile.areaName}\nGrihox এ দেখুন: ${link}`,
+  photosHint: "আগের করা কাজের পরিষ্কার ছবি দিন — কাজের আগে আর পরে হলে আরও ভালো। আপনার পাতায় গ্রাহক এগুলো দেখবেন।",
+  uploadTarget: "mistri",
+  useProfile: useGetMyMistriProfileQuery,
+  useSetBusy: useSetMistriBusyMutation,
+  useSavePhotos: useSaveMistriPhotosMutation,
+  useStats: useGetMistriStatsQuery,
+  useLazyReviews: useLazyGetMyMistriReviewsQuery,
+  useReply: useReplyMistriReviewMutation,
+  useFlag: useFlagMistriReviewMutation,
+};

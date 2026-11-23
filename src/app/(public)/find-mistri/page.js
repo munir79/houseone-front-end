@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import { Wrench } from "lucide-react";
-import LastPlaceRedirect from "@/components/mistri/LastPlaceRedirect";
-import MistriResults from "@/components/mistri/MistriResults";
+import LastPlaceRedirect from "@/components/provider/LastPlaceRedirect";
+import ProviderResults from "@/components/provider/ProviderResults";
 import MistriSearch from "@/components/mistri/MistriSearch";
 import LinkButton from "@/components/ui/LinkButton";
 import { fetchMistris, fetchWorkTypes, mistriQuery } from "@/lib/publicMistri";
@@ -12,6 +12,8 @@ const HERO_IMAGE = "/images/workers/Green%20Workforce%20Marketplace%20Banner.png
 const headingOf = (params, workTypes) => {
   const work = workTypes.find(({ _id }) => _id === params.work)?.name;
   const where = typeof params.place === "string" && params.place.trim() ? params.place.trim().slice(0, 60) : "";
+  // GPS দিয়ে খুঁজলে জায়গার নাম "আমার লোকেশন" — তখন "আপনার কাছের"
+  if (where === "আমার লোকেশন") return work ? `আপনার কাছের ${work}` : "আপনার কাছের মিস্ত্রি";
   if (work && where) return `${where}-এ ${work}`;
   if (work) return `${work} খুঁজুন`;
   return where ? `${where}-এ মিস্ত্রি` : "কাছের মিস্ত্রি খুঁজুন";
@@ -37,7 +39,7 @@ export default async function FindMistriPage({ searchParams }) {
 
   return (
     <>
-      {isBlank && <LastPlaceRedirect />}
+      {isBlank && <LastPlaceRedirect storageKey="houseone_mistri_place" path="/find-mistri" />}
       {/* ছবি আলাদা ঘরে কাটা — এলাকার তালিকা hero র নিচে বেরোতে পারে */}
       <section className="relative isolate bg-sidebar">
         <div className="absolute inset-0 -z-10 overflow-hidden">
@@ -58,7 +60,7 @@ export default async function FindMistriPage({ searchParams }) {
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6 md:py-8">
         {initial ? (
-          <MistriResults key={query} initial={initial} query={query} isNearby={hasPlace} />
+          <ProviderResults key={query} initial={initial} query={query} isNearby={hasPlace} />
         ) : (
           <div className="rounded-2xl border border-border bg-surface px-4 py-10 text-center">
             <p className="font-semibold">খোঁজা যায়নি</p>

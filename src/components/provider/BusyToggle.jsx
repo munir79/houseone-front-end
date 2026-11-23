@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { getErrorMessage } from "@/lib/getErrorMessage";
-import { useSetMistriBusyMutation } from "@/redux/features/mistri/mistriApi";
+import { useProviderPortal } from "@/components/provider/ProviderPortal";
 
 const Knob = ({ isBusy, small }) => (
   <span className={cn("relative shrink-0 rounded-full transition-colors", small ? "h-5 w-9" : "h-8 w-14", isBusy ? "bg-border" : "bg-success")} aria-hidden="true">
@@ -12,8 +12,9 @@ const Knob = ({ isBusy, small }) => (
 );
 
 // এখন কাজ নিচ্ছি / ব্যস্ত — header এ ছোট, ড্যাশবোর্ডে বড়; যেকোনো পাতা থেকে এক চাপে
-const MistriBusyToggle = ({ isBusy, compact = false }) => {
-  const [setBusy, { isLoading }] = useSetMistriBusyMutation();
+const BusyToggle = ({ isBusy, compact = false }) => {
+  const portal = useProviderPortal();
+  const [setBusy, { isLoading }] = portal.useSetBusy();
 
   const handleClick = async () => {
     try {
@@ -61,4 +62,4 @@ const MistriBusyToggle = ({ isBusy, compact = false }) => {
   );
 };
 
-export default MistriBusyToggle;
+export default BusyToggle;

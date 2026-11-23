@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { Flag, Loader2, Star } from "lucide-react";
 import { toast } from "sonner";
-import { REVIEW_TAGS, ReviewItem, Stars } from "@/components/mistri/MistriReviewParts";
+import { REVIEW_TAGS, ReviewItem, Stars } from "@/components/provider/ReviewParts";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
 import { cn } from "@/lib/cn";
-import { fetchMistriReviews, fetchReviewStatus, recordMistriView, sendMistriReport, sendMistriReview } from "@/lib/publicMistri";
+import { PROVIDER_PUBLIC_APIS } from "@/lib/providerPublicApis";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 
 const REPORT_REASONS = {
@@ -21,7 +21,7 @@ const REPORT_REASONS = {
 };
 
 // রেটিং দেওয়ার ফর্ম — যিনি নম্বর দেখেছেন, কাজের পরে
-const RateCard = ({ code, name, onDone }) => {
+const RateCard = ({ api, code, name, onDone }) => {
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState([]);
   const [comment, setComment] = useState("");
@@ -35,7 +35,7 @@ const RateCard = ({ code, name, onDone }) => {
     if (!stars) return toast.error("কত তারা — বাছুন");
     setIsSending(true);
     try {
-      const result = await sendMistriReview(code, { stars, tags, comment, name: reviewer });
+      const result = await api.sendReview(code, { stars, tags, comment, name: reviewer });
       toast.success("ধন্যবাদ! আপনার রেটিং দেখা যাচ্ছে");
       onDone(result.review);
     } catch (err) {
@@ -74,7 +74,7 @@ const RateCard = ({ code, name, onDone }) => {
   );
 };
 
-const ReportModal = ({ code, onClose }) => {
+const ReportModal = ({ api, code, onClose }) => {
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -85,7 +85,7 @@ const ReportModal = ({ code, onClose }) => {
     if (reason === "other" && !note.trim()) return toast.error("কী হয়েছে লিখুন");
     setIsSending(true);
     try {
-      await sendMistriReport(code, { reason, note });
+      await api.sendReport(code, { reason, note });
       toast.success("রিপোর্ট পেয়েছি — আমরা দেখব");
       onClose();
     } catch (err) {
@@ -116,8 +116,10 @@ const ReportModal = ({ code, onClose }) => {
   );
 };
 
-// মিস্ত্রির public পাতার নিচে — দেখা গোনা, রেটিং চাওয়া, রিভিউ, রিপোর্ট
-const MistriFeedback = ({ code, name, ratingAvg, ratingCount }) => {
+// সেবাদাতার public পাতার নিচে — দেখা গোনা, রেটিং চাওয়া, রিভিউ, রিপোর্ট
+// kind — "mistri" বা "vehicle"; who — "এই মিস্ত্রিকে" / "এই গাড়িওয়ালাকে"
+const ProviderFeedback = ({ kind = "mistri", code, name, ratingAvg, ratingCount, who = "এই মিস্ত্রিকে" }) => {
+  const api = PROVIDER_PUBLIC_APIS[kind];
   const [status, setStatus] = useState(null);
   const [reviews, setReviews] = useState(null);
   const [cursor, setCursor] = useState(null);
@@ -125,20 +127,20 @@ const MistriFeedback = ({ code, name, ratingAvg, ratingCount }) => {
   const [isReporting, setIsReporting] = useState(false);
 
   useEffect(() => {
-    recordMistriView(code).catch(() => null);
-    fetchReviewStatus(code).then(setStatus).catch(() => null);
-    fetchMistriReviews(code)
+    api.recordView(code).catch(() => null);
+    api.fetchReviewStatus(code).then(setStatus).catch(() => null);
+    api.fetchReviews(code)
       .then((page) => {
         setReviews(page.data);
         setCursor(page.nextCursor);
       })
       .catch(() => setReviews([]));
-  }, [code]);
+  }, [api, code]);
 
   const loadMore = async () => {
     setIsMore(true);
     try {
-      const page = await fetchMistriReviews(code, cursor);
+      const page = await api.fetchReviews(code, cursor);
       setReviews((prev) => [...prev, ...page.data]);
       setCursor(page.nextCursor);
     } catch {
@@ -155,7 +157,7 @@ const MistriFeedback = ({ code, name, ratingAvg, ratingCount }) => {
 
   return (
     <>
-      {status?.canReview && <RateCard code={code} name={name} onDone={handleRated} />}
+      {status?.canReview && <RateCard api={api} code={code} name={name} onDone={handleRated} />}
 
       <section data-mistri-reviews className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -174,7 +176,7 @@ const MistriFeedback = ({ code, name, ratingAvg, ratingCount }) => {
             আনা হচ্ছে
           </p>
         ) : reviews.length === 0 ? (
-          <p className="rounded-xl bg-background px-3 py-3 text-sm text-muted">এখনো রিভিউ নেই। যিনি এই মিস্ত্রিকে দিয়ে কাজ করিয়েছেন, তিনি রেটিং দিতে পারবেন।</p>
+          <p className="rounded-xl bg-background px-3 py-3 text-sm text-muted">এখনো রিভিউ নেই। যিনি যোগাযোগ করে কাজ করিয়েছেন, তিনি রেটিং দিতে পারবেন।</p>
         ) : (
           <div className="divide-y divide-border rounded-2xl border border-border bg-surface px-4 py-4">
             {reviews.map((review) => (
@@ -192,11 +194,11 @@ const MistriFeedback = ({ code, name, ratingAvg, ratingCount }) => {
 
       <button type="button" data-report-open onClick={() => setIsReporting(true)} className="flex w-fit items-center gap-1.5 text-xs font-medium text-muted hover:text-danger">
         <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-        এই মিস্ত্রিকে নিয়ে সমস্যা? রিপোর্ট করুন
+        {who} নিয়ে সমস্যা? রিপোর্ট করুন
       </button>
-      {isReporting && <ReportModal code={code} onClose={() => setIsReporting(false)} />}
+      {isReporting && <ReportModal api={api} code={code} onClose={() => setIsReporting(false)} />}
     </>
   );
 };
 
-export default MistriFeedback;
+export default ProviderFeedback;

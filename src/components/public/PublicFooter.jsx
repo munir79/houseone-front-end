@@ -17,7 +17,7 @@ const columns = [
     links: [
       { label: "বাড়ি, মার্কেট বা সমিতি", href: "/register?as=owner" },
       { label: "মিস্ত্রি হিসেবে", href: "/mistri/join" },
-      { label: "পিকআপ ও ট্রাকের মালিক", href: "/join/vehicle" },
+      { label: "পিকআপ ও ট্রাকের মালিক", href: "/vehicle/join" },
       { label: "ইঞ্জিনিয়ার ও নির্মাণ", href: "/join/engineer" },
     ],
   },
