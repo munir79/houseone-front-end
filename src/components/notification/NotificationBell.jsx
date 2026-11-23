@@ -19,7 +19,8 @@ import {
 } from "@/redux/features/notification/notificationApi";
 import { useSocketEvent } from "@/socket/useSocketEvent";
 
-const NotificationBell = () => {
+// allHref — মিস্ত্রির portal এ নিজের নোটিশের পাতা
+const NotificationBell = ({ allHref = "/notifications" }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
@@ -155,7 +156,7 @@ const NotificationBell = () => {
               ))
             )}
           </div>
-          <Link href="/notifications" onClick={() => setIsOpen(false)} className="flex min-h-11 items-center justify-center border-t border-border text-sm font-semibold text-primary hover:bg-primary-soft">
+          <Link href={allHref} onClick={() => setIsOpen(false)} className="flex min-h-11 items-center justify-center border-t border-border text-sm font-semibold text-primary hover:bg-primary-soft">
             সব নোটিফিকেশন দেখুন
           </Link>
         </div>

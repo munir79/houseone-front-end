@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, Settings, UserRound } from "lucide-react";
+import { MistriAvatar } from "@/components/mistri/MistriCard";
+import MistriBusyToggle from "@/components/mistri/MistriBusyToggle";
+import NotificationBell from "@/components/notification/NotificationBell";
+import Logo from "@/components/ui/Logo";
+import { cn } from "@/lib/cn";
+import { MISTRI_PAGE_TITLES } from "@/lib/mistriNav";
+
+const itemClass = "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium hover:bg-primary-soft";
+
+// ছবিতে চাপলে — নাম, প্রোফাইল, সেটিংস, বের হন
+const MistriProfileMenu = ({ profile, account, onLogout }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const close = (event) => !containerRef.current?.contains(event.target) && setIsOpen(false);
+    const escape = (event) => event.key === "Escape" && setIsOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [isOpen]);
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-label="Account menu"
+        data-mistri-account-menu
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="flex min-h-11 items-center gap-2 rounded-xl p-1 text-left transition-colors hover:bg-primary-soft lg:pr-2"
+      >
+        <MistriAvatar photo={profile.photo?.url} name={profile.name} size="h-10 w-10 text-sm rounded-full!" />
+        <span className="hidden max-w-36 min-w-0 lg:block">
+          <span className="block truncate text-sm font-semibold">{profile.name}</span>
+          <span className="block truncate text-xs text-muted">মিস্ত্রি</span>
+        </span>
+        <ChevronDown className={cn("hidden h-4 w-4 shrink-0 text-muted transition-transform lg:block", isOpen && "rotate-180")} aria-hidden="true" />
+      </button>
+
+      {isOpen && (
+        <div className="absolute top-full right-0 z-50 mt-2 w-64 rounded-2xl border border-border bg-surface p-1.5 shadow-card">
+          <div className="border-b border-border px-3 py-2">
+            <p className="text-sm font-semibold wrap-break-word">{profile.name}</p>
+            <p className="text-xs wrap-break-word text-muted">{account?.email}</p>
+          </div>
+          <Link href="/mistri/profile" onClick={() => setIsOpen(false)} className={itemClass}>
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+            আমার প্রোফাইল
+          </Link>
+          <Link href="/mistri/settings" onClick={() => setIsOpen(false)} className={itemClass}>
+            <Settings className="h-4 w-4" aria-hidden="true" />
+            সেটিংস
+          </Link>
+          <button type="button" onClick={onLogout} className={itemClass}>
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            বের হন
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// উপরের header — sidebar ছোট-বড়, পাতার নাম, কাজ নিচ্ছি/ব্যস্ত, নোটিশ, account
+const MistriTopbar = ({ profile, account, onLogout, isCollapsed, onToggleSidebar }) => {
+  const pathname = usePathname();
+  const ToggleIcon = isCollapsed ? PanelLeftOpen : PanelLeftClose;
+
+  return (
+    <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2 md:px-6">
+      <Link href="/mistri" aria-label="ড্যাশবোর্ডে যান" className="min-w-0 md:hidden">
+        <Logo iconOnly />
+      </Link>
+
+      <div className="hidden min-w-0 items-center gap-2 md:flex">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!isCollapsed}
+          className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-primary-soft"
+        >
+          <ToggleIcon className="h-5 w-5" aria-hidden="true" />
+        </button>
+        <p data-mistri-page-title className="truncate text-base font-bold">
+          {MISTRI_PAGE_TITLES[pathname] ?? "মিস্ত্রি"}
+        </p>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <MistriBusyToggle isBusy={profile.isBusy} compact />
+        <NotificationBell allHref="/mistri/notifications" />
+        <MistriProfileMenu profile={profile} account={account} onLogout={onLogout} />
+      </div>
+    </header>
+  );
+};
+
+export default MistriTopbar;

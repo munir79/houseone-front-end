@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, MapPin, Star } from "lucide-react";
 import { toast } from "sonner";
 import { MistriAvatar } from "@/components/mistri/MistriCard";
@@ -19,7 +20,6 @@ import { WEEK_DAYS, radiusLabel, toInputTime, workNames } from "@/lib/mistriOpti
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 import { useSaveMistriProfileMutation } from "@/redux/features/mistri/mistriApi";
 
-const MAX_PHOTOS = 8;
 const PHONE = /^01[3-9]\d{8}$/;
 const STEPS = ["আপনি ও আপনার কাজ", "কোথায় সেবা দেবেন"];
 
@@ -118,7 +118,6 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
   const [workTypes, setWorkTypes] = useState(profile?.workTypes ?? []);
   const [areas, setAreas] = useState(() => areasOf(profile));
   const [photo, setPhoto] = useState(profile?.photo ? [profile.photo] : []);
-  const [photos, setPhotos] = useState(profile?.photos ?? []);
   const [isUploading, setIsUploading] = useState(false);
   const [errors, setErrors] = useState({});
   const [saveProfile, { isLoading }] = useSaveMistriProfileMutation();
@@ -177,7 +176,6 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
           ? {}
           : {
               photo: photo[0] ?? null,
-              photos,
               hours: values.allDay ? { allDay: true, offDays: values.offDays } : { from: values.from || null, to: values.to || null, offDays: values.offDays },
               experienceYears: values.experienceYears === "" ? null : Number(values.experienceYears),
               about: values.about,
@@ -216,7 +214,8 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:items-start">
+    // sidebar থাকলে জায়গা কম — প্রোফাইল পাতায় preview পাশে আসে আরও বড় পর্দায়
+    <div className={cn("grid gap-6", isSetup ? "lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:items-start" : "xl:grid-cols-[minmax(0,1fr)_18.5rem] xl:items-start")}>
       <form data-mistri-form data-step={isSetup ? step : undefined} onSubmit={handleSubmit} noValidate className="flex min-w-0 flex-col gap-4">
         {isSetup && <Stepper step={step} />}
 
@@ -252,11 +251,11 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
 
         {!isSetup && (
           <>
-            <Panel title="ছবি" hint="আগের করা কাজের ছবি দেখালে গ্রাহক বেশি বিশ্বাস করেন।">
-              <p className="text-sm font-medium">আপনার ছবি</p>
+            <Panel title="আপনার ছবি" hint="মুখ পরিষ্কার দেখা যায় এমন ছবি — গ্রাহক বেশি বিশ্বাস করেন।">
               <MultiImageUpload target="mistri" photos={photo} onChange={setPhoto} onBusyChange={setIsUploading} max={1} hasCover={false} />
-              <p className="mt-2 text-sm font-medium">কাজের ছবি (৮টা পর্যন্ত)</p>
-              <MultiImageUpload target="mistri" photos={photos} onChange={setPhotos} onBusyChange={setIsUploading} max={MAX_PHOTOS} hasCover={false} />
+              <Link href="/mistri/photos" className="w-fit text-sm font-semibold text-primary hover:underline">
+                আগের কাজের ছবি আলাদা পাতায় →
+              </Link>
             </Panel>
 
             <Panel title="কাজের সময়" hint="'এখন খোলা' খুঁজলে এই সময় ধরে দেখানো হয়।">
@@ -289,7 +288,7 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
           </>
         )}
 
-        {isSetup && step === 2 && <div className="lg:hidden">{preview}</div>}
+        {((isSetup && step === 2) || !isSetup) && <div className={isSetup ? "lg:hidden" : "xl:hidden"}>{preview}</div>}
 
         {/* ফোনে নিচে আটকে থাকে — আঙুলের কাছে; প্রোফাইল পাতায় নিচের menu র উপরে */}
         <div
@@ -322,7 +321,7 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
         </div>
       </form>
 
-      <aside className="hidden lg:sticky lg:top-20 lg:block">{preview}</aside>
+      <aside className={cn("hidden", isSetup ? "lg:sticky lg:top-20 lg:block" : "xl:sticky xl:top-20 xl:block")}>{preview}</aside>
     </div>
   );
 };

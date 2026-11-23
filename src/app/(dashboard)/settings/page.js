@@ -4,21 +4,18 @@ import { useRef, useState } from "react";
 import { Camera, Download, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import Checkbox from "@/components/ui/Checkbox";
 import Input from "@/components/ui/Input";
 import PageHeader from "@/components/ui/PageHeader";
-import PasswordInput from "@/components/ui/PasswordInput";
+import PasswordSection from "@/components/settings/PasswordSection";
+import SettingsSection from "@/components/settings/SettingsSection";
 import Skeleton from "@/components/ui/Skeleton";
-import { setToken } from "@/lib/authStorage";
-import { initSocket } from "@/socket/socket";
 import { downloadCsv } from "@/lib/csv";
 import { getErrorMessage } from "@/lib/getErrorMessage";
 import { formatDate } from "@/lib/tenancyOptions";
 import { toEnglishNumber } from "@/lib/toBanglaNumber";
 import { uploadImage } from "@/lib/uploadImage";
 import {
-  useChangePasswordMutation,
   useGetAccountQuery,
   useLazyExportAccountDataQuery,
   useUpdateAccountSettingsMutation,
@@ -40,16 +37,6 @@ const TYPE_LABELS = {
   RentIncreaseDue: { label: "ভাড়া বৃদ্ধির সময়", description: "চুক্তির নিয়মে বাড়ার ৩০ দিন আগে" },
   ContractRenewDue: { label: "চুক্তি শেষ হচ্ছে", description: "দোকানের চুক্তি শেষের ৩০ দিন আগে" },
 };
-
-const Section = ({ title, description, children, ...props }) => (
-  <Card className="flex flex-col gap-4" {...props}>
-    <div>
-      <h2 className="text-base font-bold">{title}</h2>
-      {description && <p className="text-sm text-muted">{description}</p>}
-    </div>
-    {children}
-  </Card>
-);
 
 const ProfileSection = ({ account }) => {
   const fileRef = useRef(null);
@@ -84,7 +71,7 @@ const ProfileSection = ({ account }) => {
   };
 
   return (
-    <Section title="প্রোফাইল" data-settings="profile">
+    <SettingsSection title="প্রোফাইল" data-settings="profile">
       <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <span className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-primary">
@@ -119,50 +106,7 @@ const ProfileSection = ({ account }) => {
           </Button>
         </div>
       </form>
-    </Section>
-  );
-};
-
-const PasswordSection = () => {
-  const [values, setValues] = useState({ current: "", next: "", confirm: "" });
-  const [error, setError] = useState("");
-  const [changePassword, { isLoading }] = useChangePasswordMutation();
-
-  const handleSave = async (event) => {
-    event.preventDefault();
-    if (values.next.length < 8) return setError("নতুন পাসওয়ার্ড অন্তত ৮ অক্ষরের দিন");
-    if (values.next !== values.confirm) return setError("দুটো নতুন পাসওয়ার্ড মেলেনি");
-    setError("");
-    try {
-      const response = await changePassword({ currentPassword: values.current, newPassword: values.next }).unwrap();
-      // এই Device চালু থাকে, বাকি সব Device থেকে Logout
-      setToken(response.data.token);
-      initSocket(response.data.token);
-      setValues({ current: "", next: "", confirm: "" });
-      toast.success("পাসওয়ার্ড বদলেছে, অন্য সব Device থেকে Logout হয়েছে");
-    } catch (err) {
-      setError(getErrorMessage(err, "পাসওয়ার্ড বদলানো যায়নি"));
-    }
-  };
-
-  const change = (field) => (event) => setValues((prev) => ({ ...prev, [field]: event.target.value }));
-
-  return (
-    <Section title="পাসওয়ার্ড বদলান" description="বদলালে অন্য সব ফোন ও কম্পিউটার থেকে নিজে থেকে Logout হবে" data-settings="password">
-      <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <PasswordInput id="currentPassword" label="এখনকার পাসওয়ার্ড" autoComplete="current-password" value={values.current} onChange={change("current")} />
-          <PasswordInput id="newPassword" label="নতুন পাসওয়ার্ড" autoComplete="new-password" value={values.next} onChange={change("next")} />
-          <PasswordInput id="confirmPassword" label="আবার নতুন পাসওয়ার্ড" autoComplete="new-password" value={values.confirm} onChange={change("confirm")} />
-        </div>
-        {error && <p className="text-sm text-danger">{error}</p>}
-        <div className="flex justify-end">
-          <Button type="submit" isLoading={isLoading} disabled={!values.current || !values.next}>
-            Change Password
-          </Button>
-        </div>
-      </form>
-    </Section>
+    </SettingsSection>
   );
 };
 
@@ -181,7 +125,7 @@ const ReceiptSection = ({ settings }) => {
   };
 
   return (
-    <Section title="রসিদ ও বিলের তথ্য" description="সব বাড়ির রসিদ ও বিলে এই নাম ও ফোন বসবে। কোনো বাড়ির Edit-এ আলাদা দেওয়া থাকলে সেটাই আগে।" data-settings="receipt">
+    <SettingsSection title="রসিদ ও বিলের তথ্য" description="সব বাড়ির রসিদ ও বিলে এই নাম ও ফোন বসবে। কোনো বাড়ির Edit-এ আলাদা দেওয়া থাকলে সেটাই আগে।" data-settings="receipt">
       <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input id="receiptDefaultName" label="রসিদে নাম" placeholder="খালি থাকলে আপনার নাম" value={values.receiptName} onChange={(e) => setValues((prev) => ({ ...prev, receiptName: e.target.value }))} />
@@ -201,7 +145,7 @@ const ReceiptSection = ({ settings }) => {
           </Button>
         </div>
       </form>
-    </Section>
+    </SettingsSection>
   );
 };
 
@@ -235,7 +179,7 @@ const NotificationSection = ({ account }) => {
   };
 
   return (
-    <Section title="নোটিফিকেশন" description="প্রতিদিন সকাল ৯টায় সেদিনের কাজ মনে করানো হয়। বন্ধ করা ধরন app ও ইমেইল দুটোতেই আসবে না।" data-settings="notifications">
+    <SettingsSection title="নোটিফিকেশন" description="প্রতিদিন সকাল ৯টায় সেদিনের কাজ মনে করানো হয়। বন্ধ করা ধরন app ও ইমেইল দুটোতেই আসবে না।" data-settings="notifications">
       <div className="rounded-xl bg-background px-3">
         <Checkbox
           id="emailNotifications"
@@ -257,7 +201,7 @@ const NotificationSection = ({ account }) => {
           />
         ))}
       </div>
-    </Section>
+    </SettingsSection>
   );
 };
 
@@ -301,14 +245,14 @@ const DataSection = () => {
   };
 
   return (
-    <Section title="আপনার সব ডেটা" description="বাড়ি, ফ্ল্যাট, ভাড়াটিয়া, বিল, রসিদ ও খরচ — এক Excel ফাইলে, ব্যাকআপ হিসেবে" data-settings="data">
+    <SettingsSection title="আপনার সব ডেটা" description="বাড়ি, ফ্ল্যাট, ভাড়াটিয়া, বিল, রসিদ ও খরচ — এক Excel ফাইলে, ব্যাকআপ হিসেবে" data-settings="data">
       <div>
         <Button variant="outline" isLoading={isFetching} onClick={handleExport}>
           <Download className="h-4 w-4" aria-hidden="true" />
           Download All Data
         </Button>
       </div>
-    </Section>
+    </SettingsSection>
   );
 };
 
@@ -334,7 +278,7 @@ const AssetTypeSection = ({ account }) => {
   };
 
   return (
-    <Section title="আপনি কী ভাড়া দেন" description="দুটোই বাছলে উপরের profile menu থেকে বাড়ি আর মার্কেটের মধ্যে এক চাপে বদলাতে পারবেন" data-settings="asset-types">
+    <SettingsSection title="আপনি কী ভাড়া দেন" description="দুটোই বাছলে উপরের profile menu থেকে বাড়ি আর মার্কেটের মধ্যে এক চাপে বদলাতে পারবেন" data-settings="asset-types">
       <div className="flex flex-col gap-3">
         {ASSET_TYPES.map(({ value, label, description }) => (
           <Checkbox key={value} id={`assetType-${value}`} label={label} description={description} checked={types.includes(value)} onChange={(e) => toggle(value, e.target.checked)} />
@@ -345,7 +289,7 @@ const AssetTypeSection = ({ account }) => {
           Save
         </Button>
       </div>
-    </Section>
+    </SettingsSection>
   );
 };
 

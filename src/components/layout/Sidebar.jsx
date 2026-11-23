@@ -9,7 +9,8 @@ import { cn } from "@/lib/cn";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { dashboardItem, hasMembersOf, isNavActive, isSharedProperty, outsideNav, propertyNav, propertyPath, samityNav } from "@/lib/navigation";
 
-const NavItem = ({ label, href, icon: Icon, soon, isActive, isCollapsed }) => {
+// মিস্ত্রির sidebar ও একই ঘর ব্যবহার করে
+export const NavItem = ({ label, href, icon: Icon, soon, isActive, isCollapsed }) => {
   const classes = cn(
     "flex min-h-11 items-center gap-2.5 rounded-xl text-sm font-semibold text-sidebar-foreground",
     isCollapsed ? "justify-center" : "px-2.5"

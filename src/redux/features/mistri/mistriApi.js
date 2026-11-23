@@ -10,9 +10,10 @@ export const mistriApi = apiSlice.injectEndpoints({
     getMyMistriProfile: builder.query({ query: () => `${MISTRI}/me`, providesTags: ["Mistri"] }),
     saveMistriProfile: builder.mutation({ query: (body) => ({ url: `${MISTRI}/me`, method: "PUT", body }), invalidatesTags: ["Mistri"] }),
     setMistriBusy: builder.mutation({ query: (isBusy) => ({ url: `${MISTRI}/me/busy`, method: "PATCH", body: { isBusy } }), invalidatesTags: ["Mistri"] }),
+    saveMistriPhotos: builder.mutation({ query: (photos) => ({ url: `${MISTRI}/me/photos`, method: "PUT", body: { photos } }), invalidatesTags: ["Mistri"] }),
     suggestWorkTypes: builder.query({ query: (q) => ({ url: `${MISTRI}/work-types`, params: { q } }) }),
     createWorkType: builder.mutation({ query: (body) => ({ url: `${MISTRI}/work-types`, method: "POST", body }) }),
   }),
 });
 
-export const { useGetMyMistriProfileQuery, useSaveMistriProfileMutation, useSetMistriBusyMutation, useSuggestWorkTypesQuery, useCreateWorkTypeMutation } = mistriApi;
+export const { useGetMyMistriProfileQuery, useSaveMistriProfileMutation, useSetMistriBusyMutation, useSaveMistriPhotosMutation, useSuggestWorkTypesQuery, useCreateWorkTypeMutation } = mistriApi;
