@@ -6,9 +6,9 @@ export const MISTRI_NAV = [
   { label: "আমার প্রোফাইল", href: "/mistri/profile", icon: UserRound },
   { label: "কাজের ছবি", href: "/mistri/photos", icon: Images },
   { label: "শেয়ার ও QR", href: "/mistri/share", icon: QrCode },
-  { label: "গ্রাহকের যোগাযোগ", href: "/mistri/contacts", icon: PhoneCall, soon: true },
-  { label: "রেটিং ও রিভিউ", href: "/mistri/reviews", icon: Star, soon: true },
-  { label: "হিসাব", href: "/mistri/stats", icon: BarChart3, soon: true },
+  { label: "গ্রাহকের যোগাযোগ", href: "/mistri/contacts", icon: PhoneCall },
+  { label: "রেটিং ও রিভিউ", href: "/mistri/reviews", icon: Star },
+  { label: "হিসাব", href: "/mistri/stats", icon: BarChart3 },
   { label: "সেটিংস", href: "/mistri/settings", icon: Settings },
   { label: "সাহায্য", href: "/mistri/help", icon: LifeBuoy, soon: true },
 ];

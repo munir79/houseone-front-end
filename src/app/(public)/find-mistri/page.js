@@ -1,15 +1,19 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import { Wrench } from "lucide-react";
+import LastPlaceRedirect from "@/components/mistri/LastPlaceRedirect";
 import MistriResults from "@/components/mistri/MistriResults";
 import MistriSearch from "@/components/mistri/MistriSearch";
 import LinkButton from "@/components/ui/LinkButton";
 import { fetchMistris, fetchWorkTypes, mistriQuery } from "@/lib/publicMistri";
 
+const HERO_IMAGE = "/images/workers/Green%20Workforce%20Marketplace%20Banner.png";
+
 const headingOf = (params, workTypes) => {
   const work = workTypes.find(({ _id }) => _id === params.work)?.name;
   const where = typeof params.place === "string" && params.place.trim() ? params.place.trim().slice(0, 60) : "";
   if (work && where) return `${where}-এ ${work}`;
-  if (work) return `কাছের ${work}`;
+  if (work) return `${work} খুঁজুন`;
   return where ? `${where}-এ মিস্ত্রি` : "কাছের মিস্ত্রি খুঁজুন";
 };
 
@@ -27,12 +31,20 @@ export default async function FindMistriPage({ searchParams }) {
   const query = mistriQuery(params);
   const workTypes = await fetchWorkTypes().catch(() => []);
   const hasPlace = Boolean(params.lat && params.lng);
-  const initial = hasPlace ? await fetchMistris(query).catch(() => null) : null;
+  // কিছুই বাছা নেই — শেষবারের এলাকা থাকলে সেখানে; না থাকলে সারা দেশ
+  const isBlank = Object.keys(params).length === 0;
+  const initial = await fetchMistris(query).catch(() => null);
 
   return (
     <>
-      <section className="bg-sidebar">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 md:px-6 md:py-12">
+      {isBlank && <LastPlaceRedirect />}
+      {/* ছবি আলাদা ঘরে কাটা — এলাকার তালিকা hero র নিচে বেরোতে পারে */}
+      <section className="relative isolate bg-sidebar">
+        <div className="absolute inset-0 -z-10 overflow-hidden">
+          <Image src={HERO_IMAGE} alt="" fill priority sizes="100vw" className="object-cover object-[78%_center]" />
+          <div className="absolute inset-0 bg-linear-to-r from-sidebar/95 via-sidebar/75 to-sidebar/20" />
+        </div>
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 md:px-6 md:py-16">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-sidebar-accent">মিস্ত্রি খুঁজুন · বিনামূল্যে</p>
             <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-sidebar-foreground sm:text-4xl">{headingOf(params, workTypes)}</h1>
@@ -45,13 +57,8 @@ export default async function FindMistriPage({ searchParams }) {
       </section>
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6 md:py-8">
-        {!hasPlace ? (
-          <div data-services-start className="rounded-2xl border border-border bg-surface px-4 py-10 text-center">
-            <p className="font-semibold">আগে এলাকা বাছুন</p>
-            <p className="mt-1 text-sm text-muted">উপরে কী কাজ আর কোথায় দিয়ে &quot;খুঁজুন&quot; চাপুন — কাছের মিস্ত্রিরা আগে আসবেন।</p>
-          </div>
-        ) : initial ? (
-          <MistriResults key={query} initial={initial} query={query} />
+        {initial ? (
+          <MistriResults key={query} initial={initial} query={query} isNearby={hasPlace} />
         ) : (
           <div className="rounded-2xl border border-border bg-surface px-4 py-10 text-center">
             <p className="font-semibold">খোঁজা যায়নি</p>

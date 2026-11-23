@@ -31,7 +31,7 @@ const MistriCard = ({ mistri }) => (
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           <span className="flex items-center gap-1">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {toBanglaNumber(mistri.distanceKm)} কিমি · {mistri.areaName}
+            {mistri.distanceKm !== null && mistri.distanceKm !== undefined ? `${toBanglaNumber(mistri.distanceKm)} কিমি · ${mistri.areaName}` : `${mistri.areaName} ও আশেপাশে`}
           </span>
           <span className="flex items-center gap-1">
             <Star className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />

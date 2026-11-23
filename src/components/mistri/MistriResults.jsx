@@ -1,26 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2, SearchX } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MapPin, SearchX } from "lucide-react";
 import MistriCard from "@/components/mistri/MistriCard";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import { fetchMistris } from "@/lib/publicMistri";
+import { toBanglaNumber } from "@/lib/toBanglaNumber";
 
-// খোঁজার ফল — প্রথম ২০ জন Server থেকে; "আরও দেখুন" এ পরের ২০ জন নিচে জোড়ে
-const MistriResults = ({ initial, query }) => {
+// ২০০ জনের পরে — আরও না এনে খুঁজতে বলা
+const MAX_PAGES = 10;
+
+// খোঁজার ফল — প্রথম ২০ জন Server থেকে; নিচে পৌঁছালে পরের ২০ জন নিজে আসে, বোতামও থাকে
+const MistriResults = ({ initial, query, isNearby }) => {
   const [items, setItems] = useState(initial.data);
   const [next, setNext] = useState(initial.nextCursor);
+  const [pages, setPages] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false);
+  const endRef = useRef(null);
+  const canLoad = Boolean(next) && pages < MAX_PAGES;
 
   const loadMore = async () => {
+    if (isLoading || !canLoad) return;
     setIsLoading(true);
     setError(false);
     try {
-      const page = await fetchMistris(`${query}&cursor=${encodeURIComponent(next)}`, { fresh: true });
-      setItems((prev) => [...prev, ...page.data]);
+      const page = await fetchMistris(`${query ? `${query}&` : ""}cursor=${encodeURIComponent(next)}`, { fresh: true });
+      setItems((prev) => [...prev, ...page.data.filter((row) => !prev.some((item) => item.code === row.code))]);
       setNext(page.nextCursor);
+      setPages((count) => count + 1);
     } catch {
       setError(true);
     } finally {
@@ -28,24 +37,53 @@ const MistriResults = ({ initial, query }) => {
     }
   };
 
+  // তালিকার শেষ চোখে পড়ার একটু আগেই পরের পাতা — ভুল হলে নিজে আর চেষ্টা নয়, বোতাম চাপতে হয়
+  const loadRef = useRef(loadMore);
+  useEffect(() => {
+    loadRef.current = loadMore;
+  });
+  useEffect(() => {
+    const end = endRef.current;
+    if (!end || !canLoad || error) return undefined;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && loadRef.current(), { rootMargin: "400px" });
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [canLoad, error, items.length]);
+
   if (items.length === 0) {
-    return <EmptyState icon={SearchX} title="এই এলাকায় এখনো কেউ নেই" description="অন্য কাজ বা কাছের অন্য এলাকা দিয়ে খুঁজে দেখুন। নতুন মিস্ত্রি প্রতিদিন যোগ দিচ্ছেন।" />;
+    return (
+      <EmptyState
+        icon={SearchX}
+        title={isNearby ? "এই এলাকায় এখনো কেউ নেই" : "এখনো কেউ নেই"}
+        description={isNearby ? "অন্য কাজ বা কাছের অন্য এলাকা দিয়ে খুঁজে দেখুন, বা এলাকা মুছে সারা দেশে দেখুন।" : "অন্য কাজ বেছে দেখুন। নতুন মিস্ত্রি প্রতিদিন যোগ দিচ্ছেন।"}
+      />
+    );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{next ? "২০+ জন" : `${items.length.toLocaleString("bn-BD")} জন`} · কাছের আগে</p>
+      <p data-results-summary className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+        <span className="font-semibold text-foreground">{next ? "২০+ জন" : `${toBanglaNumber(items.length)} জন`}</span>
+        <span>· {isNearby ? "কাছের আগে" : "সারা দেশ — কাজ নিচ্ছেন, যাচাই করা আর ভালো রেটিং আগে"}</span>
+      </p>
+      {!isNearby && (
+        <p data-nearby-hint className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2.5 text-sm text-primary">
+          <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+          উপরে আপনার এলাকা দিন — কাছের মিস্ত্রিরা আগে দেখাবে।
+        </p>
+      )}
       <div data-mistri-results className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((mistri) => (
           <MistriCard key={mistri.code} mistri={mistri} />
         ))}
       </div>
-      {next && (
-        <Button variant="outline" className="self-center" isLoading={isLoading} onClick={loadMore}>
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+      <div ref={endRef} aria-hidden="true" />
+      {canLoad && (
+        <Button variant="outline" className="self-center" isLoading={isLoading} onClick={loadMore} data-load-more>
           আরও দেখুন
         </Button>
       )}
+      {next && pages >= MAX_PAGES && <p className="text-center text-sm text-muted">অনেক মিস্ত্রি — কাজ আর এলাকা বেছে খুঁজলে ঠিকজন দ্রুত পাবেন।</p>}
       {error && <p className="text-center text-sm text-danger">আনা যায়নি — আবার চাপুন।</p>}
     </div>
   );

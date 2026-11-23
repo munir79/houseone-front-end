@@ -1,3 +1,4 @@
+import { getDeviceId } from "@/lib/device";
 import { PUBLIC_MISTRI, PUBLIC_MISTRIS } from "@/utils/url";
 
 // মিস্ত্রি খোঁজা — login ছাড়া, তাই RTK Query নয়; Server পাতা অল্পক্ষণ মনে রাখে
@@ -37,5 +38,14 @@ export const fetchMistri = async (code) => {
   return readJson(response);
 };
 
-export const revealMistri = async (code, via) =>
-  readJson(await fetch(`${PUBLIC_MISTRI(code)}/contact`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ via }) }));
+// নিচেরগুলো browser থেকে — এই browser এর চিহ্ন সাথে যায়
+const post = async (code, path, body) =>
+  readJson(await fetch(`${PUBLIC_MISTRI(code)}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, device: getDeviceId() }) }));
+
+export const revealMistri = (code, via) => post(code, "contact", { via });
+export const recordMistriView = (code) => post(code, "view", {});
+export const sendMistriReview = (code, review) => post(code, "reviews", review);
+export const sendMistriReport = (code, report) => post(code, "report", report);
+
+export const fetchReviewStatus = async (code) => readJson(await fetch(`${PUBLIC_MISTRI(code)}/review-status?device=${getDeviceId()}`, { cache: "no-store" }));
+export const fetchMistriReviews = async (code, cursor) => readJson(await fetch(`${PUBLIC_MISTRI(code)}/reviews${cursor ? `?cursor=${cursor}` : ""}`, { cache: "no-store" }));

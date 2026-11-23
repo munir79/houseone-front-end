@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeCheck, BarChart3, Check, ChevronRight, ExternalLink, Gauge, MapPin, QrCode, Star } from "lucide-react";
+import { AlertTriangle, BadgeCheck, BarChart3, Check, ChevronRight, ExternalLink, Gauge, MapPin, QrCode, Star } from "lucide-react";
 import MistriBusyToggle from "@/components/mistri/MistriBusyToggle";
 import Card from "@/components/ui/Card";
 import LinkButton from "@/components/ui/LinkButton";
 import { cn } from "@/lib/cn";
 import { mistriPath, radiusLabel } from "@/lib/mistriOptions";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
-import { useGetMyMistriProfileQuery } from "@/redux/features/mistri/mistriApi";
+import { useGetMistriStatsQuery, useGetMyMistriProfileQuery } from "@/redux/features/mistri/mistriApi";
 
 // প্রোফাইল ভালো করার তালিকা — প্রতিটা চাপলে সেই পাতায়
 const TODO = [
@@ -44,7 +44,9 @@ const StatCard = ({ icon: Icon, label, children, soon = false, className, ...pro
 // মিস্ত্রির ড্যাশবোর্ড — কাজ নিচ্ছি কি না, প্রোফাইল কতটা পূরণ, কী বাকি, আপনার কাজ ও এলাকা
 const MistriDashboardPage = () => {
   const { data } = useGetMyMistriProfileQuery();
+  const { data: statsData } = useGetMistriStatsQuery(undefined, { refetchOnMountOrArgChange: 60 });
   const profile = data?.data;
+  const totals = statsData?.data?.totals;
   if (!profile) return null;
 
   const todo = TODO.map((item) => ({ ...item, done: isDone(profile, item.key) }));
@@ -68,6 +70,18 @@ const MistriDashboardPage = () => {
         </LinkButton>
       </div>
 
+      {profile.isHidden && (
+        <div data-under-review role="alert" className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-soft p-4 text-warning-foreground">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="font-bold">{profile.hiddenReason === "suspended" ? "আপনার প্রোফাইল বন্ধ করা হয়েছে" : "আপনার প্রোফাইল যাচাই হচ্ছে"}</p>
+            <p className="text-sm">
+              {profile.hiddenReason === "suspended" ? "গ্রাহকের অভিযোগ যাচাই করে প্রোফাইল খোঁজা থেকে সরানো হয়েছে।" : "কয়েকজন গ্রাহক রিপোর্ট করেছেন। HouseOne যাচাই শেষ না করা পর্যন্ত খোঁজায় দেখাবে না। আপনার account আর তথ্য ঠিক থাকবে।"}
+            </p>
+          </div>
+        </div>
+      )}
+
       <MistriBusyToggle isBusy={profile.isBusy} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -83,10 +97,14 @@ const MistriDashboardPage = () => {
           <p className="text-2xl font-bold">{profile.ratingCount ? toBanglaNumber(profile.ratingAvg.toFixed(1)) : "—"}</p>
           <p className="text-xs text-muted">{profile.ratingCount ? `${toBanglaNumber(profile.ratingCount)} জন রেটিং দিয়েছেন` : "এখনো রেটিং নেই"}</p>
         </StatCard>
-        <StatCard icon={BarChart3} label="কতজন দেখেছেন" soon className="col-span-2 sm:col-span-1">
-          <p className="text-2xl font-bold text-muted">—</p>
-          <p className="text-xs text-muted">দেখা আর কলের হিসাব শিগগির আসছে</p>
-        </StatCard>
+        <Link href="/mistri/stats" className="col-span-2 rounded-2xl hover:ring-1 hover:ring-primary sm:col-span-1">
+          <StatCard icon={BarChart3} label="কতজন দেখেছেন" className="h-full">
+            <p data-views-total className="text-2xl font-bold">
+              {totals ? toBanglaNumber(totals.views) : "—"}
+            </p>
+            <p className="text-xs text-muted">{totals ? `শেষ ৩০ দিন · ${toBanglaNumber(totals.reveals)} জন নম্বর দেখেছেন` : "শেষ ৩০ দিন"}</p>
+          </StatCard>
+        </Link>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">

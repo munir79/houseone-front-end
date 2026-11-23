@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Briefcase, Clock, MapPin, Star, Users, Wallet } from "lucide-react";
 import { MistriAvatar } from "@/components/mistri/MistriCard";
 import MistriContact from "@/components/mistri/MistriContact";
+import MistriFeedback from "@/components/mistri/MistriFeedback";
 import { formatMoney } from "@/lib/formatMoney";
 import { codeOfSlug, hoursText, mistriPath, workNames } from "@/lib/mistriOptions";
 import { fetchMistri } from "@/lib/publicMistri";
@@ -90,6 +91,8 @@ export default async function MistriPage({ params }) {
           </div>
         </section>
       )}
+
+      <MistriFeedback code={mistri.code} name={mistri.name} ratingAvg={mistri.ratingAvg} ratingCount={mistri.ratingCount} />
 
       <p className="pb-2 text-xs text-muted md:pb-8">HouseOne শুধু যোগাযোগ করিয়ে দেয় — কাজ আর দাম মিস্ত্রির সাথে সরাসরি ঠিক করুন।</p>
 
