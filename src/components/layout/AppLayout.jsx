@@ -33,8 +33,14 @@ const AppLayout = ({ children }) => {
     if (!getToken()) router.replace("/login");
   }, [router]);
 
+  // মিস্ত্রির account — বাড়িওয়ালার app নয়, নিজের portal এ
+  const isMistri = data?.data?.accountType === "mistri";
+  useEffect(() => {
+    if (isMistri) router.replace("/mistri");
+  }, [isMistri, router]);
+
   // কী ভাড়া দেন এখনো বাছেননি — প্রথমবার স্বাগত পাতা
-  const needsWelcome = !!data && (data.data?.assetTypes ?? []).length === 0;
+  const needsWelcome = !!data && !isMistri && (data.data?.assetTypes ?? []).length === 0;
   const isWelcome = pathname === "/welcome";
   useEffect(() => {
     if (needsWelcome && !isWelcome) router.replace("/welcome");
@@ -59,7 +65,7 @@ const AppLayout = ({ children }) => {
     );
   }
 
-  if (!token || isLoading || !data || (needsWelcome && !isWelcome)) {
+  if (!token || isLoading || !data || isMistri || (needsWelcome && !isWelcome)) {
     return (
       <div className="flex flex-col gap-4 p-4 md:p-6">
         <Skeleton className="h-12 w-full" />

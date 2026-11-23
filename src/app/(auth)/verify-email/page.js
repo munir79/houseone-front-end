@@ -42,7 +42,7 @@ const VerifyEmailForm = () => {
       const response = await verifyEmail({ email, otp: otp.trim() }).unwrap();
       setToken(response.data.token);
       toast.success("Email verified. Welcome to HouseOne!");
-      router.replace(landingPath());
+      router.replace(response.data.accountType === "mistri" ? "/mistri/setup" : landingPath());
     } catch (err) {
       setError(getErrorMessage(err, "Could not verify the OTP."));
     }
@@ -62,7 +62,7 @@ const VerifyEmailForm = () => {
     return (
       <p className="text-center text-sm text-muted">
         Email is missing.{" "}
-        <Link href="/register" className="font-medium text-primary hover:underline">
+        <Link href="/register?as=owner" className="font-medium text-primary hover:underline">
           Go back to sign up
         </Link>
       </p>

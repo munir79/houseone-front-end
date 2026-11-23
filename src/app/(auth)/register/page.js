@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import PortalChooser from "@/components/auth/PortalChooser";
 import { toast } from "sonner";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -12,7 +14,8 @@ import { useSignUpMutation } from "@/redux/features/auth/authApi";
 
 const emptyForm = { name: "", email: "", phone: "", password: "", confirmPassword: "" };
 
-const RegisterPage = () => {
+// বাড়ি, মার্কেট বা সমিতির মালিকের account
+const OwnerRegisterForm = () => {
   const router = useRouter();
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
@@ -53,6 +56,10 @@ const RegisterPage = () => {
   return (
     <div>
       <div className="mb-6">
+        <Link href="/register" className="mb-3 flex w-fit items-center gap-1 text-sm font-medium text-primary hover:underline">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          অন্য ধরনের account
+        </Link>
         <h1 className="text-2xl font-bold">Create your account</h1>
         <p className="mt-1 text-sm text-muted">Your first month is free with all features</p>
       </div>
@@ -121,5 +128,32 @@ const RegisterPage = () => {
     </div>
   );
 };
+
+// প্রথমে "আপনি কে?" — মালিক হলে এখানেই ফর্ম, বাকিরা নিজের portal এ
+const RegisterChooser = () => {
+  const searchParams = useSearchParams();
+  if (searchParams.get("as") === "owner") return <OwnerRegisterForm />;
+  return (
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Create your account</h1>
+        <p className="mt-1 text-sm text-muted">আপনি কে? বাছুন — প্রত্যেকের আলাদা জায়গা।</p>
+      </div>
+      <PortalChooser mode="join" />
+      <p className="mt-6 text-center text-sm text-muted">
+        Already have an account?{" "}
+        <Link href="/login" className="font-medium text-primary hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </div>
+  );
+};
+
+const RegisterPage = () => (
+  <Suspense>
+    <RegisterChooser />
+  </Suspense>
+);
 
 export default RegisterPage;

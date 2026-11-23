@@ -16,12 +16,12 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
  * photos এর প্রথম ছবিটাই Cover
  * onChange এ useState এর Setter দিতে হবে, কারণ আপলোডের মাঝে তালিকা বদলাতে পারে
  */
-const MultiImageUpload = ({ target, photos, onChange, onBusyChange }) => {
+const MultiImageUpload = ({ target, photos, onChange, onBusyChange, max = MAX_PHOTOS, hasCover = true }) => {
   const inputRef = useRef(null);
   const [isUploading, setIsUploading] = useState(false);
   const [getSignature] = useGetUploadSignatureMutation();
 
-  const remaining = MAX_PHOTOS - photos.length;
+  const remaining = max - photos.length;
 
   const setBusy = (busy) => {
     setIsUploading(busy);
@@ -37,7 +37,7 @@ const MultiImageUpload = ({ target, photos, onChange, onBusyChange }) => {
       toast.error(`শুধু ${toBanglaNumber(MAX_FILE_MB)} MB এর কম JPG, PNG বা WebP ছবি দেওয়া যাবে`);
     }
     if (valid.length > remaining) {
-      toast.error(`সর্বোচ্চ ${toBanglaNumber(MAX_PHOTOS)}টি ছবি দেওয়া যাবে`);
+      toast.error(`সর্বোচ্চ ${toBanglaNumber(max)}টি ছবি দেওয়া যাবে`);
     }
 
     const files = valid.slice(0, remaining);
@@ -49,7 +49,7 @@ const MultiImageUpload = ({ target, photos, onChange, onBusyChange }) => {
       const results = await Promise.allSettled(files.map((file) => uploadImage(file, signature)));
       const uploaded = results.filter(({ status }) => status === "fulfilled").map(({ value }) => value);
 
-      onChange((prev) => [...prev, ...uploaded].slice(0, MAX_PHOTOS));
+      onChange((prev) => [...prev, ...uploaded].slice(0, max));
       if (uploaded.length < files.length) {
         toast.error("কিছু ছবি আপলোড হয়নি। আবার চেষ্টা করুন।");
       }
@@ -79,7 +79,7 @@ const MultiImageUpload = ({ target, photos, onChange, onBusyChange }) => {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.url} alt={`Photo ${index + 1}`} className="h-full w-full object-cover" />
 
-            {index === 0 ? (
+            {!hasCover ? null : index === 0 ? (
               <span className="absolute bottom-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
                 Cover
               </span>
@@ -121,7 +121,7 @@ const MultiImageUpload = ({ target, photos, onChange, onBusyChange }) => {
       </div>
 
       <p className="text-xs text-muted">
-        সর্বোচ্চ {toBanglaNumber(MAX_PHOTOS)}টি ছবি। তারা চিহ্নে চাপলে সেই ছবিটি Cover হবে, Cover ছবিই তালিকায় দেখাবে।
+        সর্বোচ্চ {toBanglaNumber(max)}টি ছবি।{hasCover && " তারা চিহ্নে চাপলে সেই ছবিটি Cover হবে, Cover ছবিই তালিকায় দেখাবে।"}
       </p>
     </div>
   );

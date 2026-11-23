@@ -2,44 +2,48 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { HardHat, Home, Menu, Truck, Wrench, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import LinkButton from "@/components/ui/LinkButton";
 import Logo from "@/components/ui/Logo";
 import { useAuthToken } from "@/hooks/useAuthToken";
+import { cn } from "@/lib/cn";
+import { FIND_LINKS } from "@/lib/portals";
 
-const links = [
-  { label: "To-Let", href: "/to-let" },
-  { label: "Features", href: "/#features" },
-  { label: "How it works", href: "/#how-it-works" },
-];
+// ফোনের menu তে প্রতিটার পাশে ছোট icon
+const ICONS = { "/to-let": Home, "/find-mistri": Wrench, "/find-vehicle": Truck, "/find-engineer": HardHat };
 
+// public পাতার উপরের menu — To-Let আর তিন ধরনের খোঁজা, প্রতিটা আলাদা পাতা; বড় পর্দায় পাশাপাশি, ছোটতে ☰
 const PublicHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
   const token = useAuthToken();
 
   const closeMenu = () => setIsMenuOpen(false);
+  const isActive = (href) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <Link href="/" aria-label="HouseOne home">
+        <Link href="/" aria-label="HouseOne home" className="shrink-0">
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {links.map(({ label, href }) => (
+        <nav data-public-nav className="hidden items-center gap-1 lg:flex">
+          {FIND_LINKS.map(({ label, href }) => (
             <Link
               key={href}
               href={href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground"
+              aria-current={isActive(href) ? "page" : undefined}
+              className={cn("rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors", isActive(href) ? "bg-primary-soft text-primary" : "text-muted hover:text-foreground")}
             >
               {label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           {token ? (
             <LinkButton href="/dashboard">Go to Dashboard</LinkButton>
           ) : (
@@ -54,7 +58,7 @@ const PublicHeader = () => {
 
         <Button
           variant="ghost"
-          className="md:hidden"
+          className="lg:hidden"
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -64,17 +68,22 @@ const PublicHeader = () => {
       </div>
 
       {isMenuOpen && (
-        <nav className="flex flex-col gap-1 border-t border-border px-4 py-3 md:hidden">
-          {links.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={closeMenu}
-              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-foreground hover:bg-primary-soft"
-            >
-              {label}
-            </Link>
-          ))}
+        <nav data-public-mobile-nav className="flex flex-col gap-1 border-t border-border px-4 py-3 lg:hidden">
+          {FIND_LINKS.map(({ label, href }) => {
+            const Icon = ICONS[href];
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={closeMenu}
+                aria-current={isActive(href) ? "page" : undefined}
+                className={cn("flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium", isActive(href) ? "bg-primary-soft text-primary" : "text-foreground hover:bg-primary-soft")}
+              >
+                <Icon className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                {label}
+              </Link>
+            );
+          })}
 
           <div className="mt-2 flex flex-col gap-2">
             {token ? (

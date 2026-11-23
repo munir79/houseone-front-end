@@ -132,5 +132,10 @@ export const LISTING_BY_UNIT = (unitId) => API_BASE_URL + `listing/unit/${unitId
 export const PUBLIC_LISTINGS = API_BASE_URL + 'public/to-let';
 export const PUBLIC_LISTING = (code) => API_BASE_URL + `public/to-let/${code}`;
 
+// মিস্ত্রি — নিজের portal আর সবার জন্য খোঁজা
+export const MISTRI = API_BASE_URL + 'mistri';
+export const PUBLIC_MISTRIS = API_BASE_URL + 'public/mistri';
+export const PUBLIC_MISTRI = (code) => API_BASE_URL + `public/mistri/${code}`;
+
 // Socket
 export const socketUri = baseUriBackend;

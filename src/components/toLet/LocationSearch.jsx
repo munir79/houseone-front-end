@@ -23,7 +23,8 @@ export const myPlace = ({ latitude, longitude }) => {
 };
 
 // বাংলাদেশের যেকোনো জায়গা — লিখলে Photon থেকে, বাছলে lat/lng; GPS বোতামে নিজের জায়গা
-const LocationSearch = ({ value, onChange }) => {
+// id আর label — একই পাতায় বা অন্য ফর্মে আলাদা দরকার হলে
+const LocationSearch = ({ value, onChange, id = "toLetPlace", label = "লোকেশন" }) => {
   const listId = useId();
   const boxRef = useRef(null);
   const [results, setResults] = useState([]);
@@ -108,13 +109,13 @@ const LocationSearch = ({ value, onChange }) => {
 
   return (
     <div ref={boxRef} className="relative flex flex-col gap-1.5">
-      <label htmlFor="toLetPlace" className="text-sm font-medium text-foreground">
-        লোকেশন
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
+        {label}
       </label>
       <div className="relative">
         <MapPin className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
-          id="toLetPlace"
+          id={id}
           type="text"
           role="combobox"
           aria-expanded={showList}

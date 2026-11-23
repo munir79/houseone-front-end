@@ -69,7 +69,7 @@ export default async function ToLetPage({ searchParams }) {
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-6 text-center">
           <p className="font-semibold">বাড়ি বা মার্কেটের মালিক?</p>
           <p className="text-sm text-muted">খালি ফ্ল্যাট বা দোকানের বিজ্ঞাপন দিন বিনামূল্যে — ভাড়া হলে নিজেই বন্ধ হয়।</p>
-          <LinkButton href="/register" variant="outline" size="sm" className="mt-1">
+          <LinkButton href="/register?as=owner" variant="outline" size="sm" className="mt-1">
             <Megaphone className="h-4 w-4" aria-hidden="true" />
             বিনামূল্যে বিজ্ঞাপন দিন
           </LinkButton>

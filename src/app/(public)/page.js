@@ -3,6 +3,7 @@ import { ArrowRight, BellRing, Megaphone, ReceiptText, Search, Store, Users, Wal
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import LinkButton from "@/components/ui/LinkButton";
+import { PORTALS } from "@/lib/portals";
 
 const features = [
   {
@@ -62,7 +63,7 @@ export default function HomePage() {
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <LinkButton href="/register" size="lg" variant="accent">
+              <LinkButton href="/register?as=owner" size="lg" variant="accent">
                 Start Free for 1 Month
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </LinkButton>
@@ -73,6 +74,42 @@ export default function HomePage() {
             </div>
             <p className="mt-3 text-sm text-sidebar-foreground/85">All features are free for your first month.</p>
           </div>
+        </div>
+      </section>
+
+      {/* ===== সবার জন্য জায়গা ===== */}
+      <section data-everyone className="py-14 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 md:px-6">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-bold tracking-tight">HouseOne-এ সবার জন্য জায়গা</h2>
+            <p className="mt-2 text-muted">বাড়ির হিসাব রাখুন, কাছের মিস্ত্রি খুঁজুন — অথবা নিজেই সেবা দিন।</p>
+          </div>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PORTALS.map(({ key, title, hint, icon: Icon, ready, join, find }) => (
+              <li key={key} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 shadow-card">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="flex flex-wrap items-center gap-2 font-semibold">
+                    {title}
+                    {!ready && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-foreground">শিগগির</span>}
+                  </span>
+                  <span className="mt-1 block text-sm text-muted">{hint}</span>
+                </span>
+                <span className="mt-auto flex flex-wrap gap-2">
+                  <LinkButton href={join} size="sm" variant={ready ? "primary" : "outline"}>
+                    {ready ? "যোগ দিন" : "আগাম নাম লেখান"}
+                  </LinkButton>
+                  {find && (
+                    <LinkButton href={find} size="sm" variant="ghost">
+                      খুঁজুন
+                    </LinkButton>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -132,7 +169,7 @@ export default function HomePage() {
             <p className="mx-auto mt-3 max-w-xl text-sidebar-foreground/80">
               Try every feature free for one month. Add as many houses and flats as you need.
             </p>
-            <LinkButton href="/register" size="lg" variant="accent" className="mt-6">
+            <LinkButton href="/register?as=owner" size="lg" variant="accent" className="mt-6">
               Create Your Free Account
             </LinkButton>
           </div>
