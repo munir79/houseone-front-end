@@ -55,3 +55,6 @@ export const vehicleSlug = ({ name, code }) => {
   return words ? `${words}-${code}` : code;
 };
 export const vehiclePath = (owner) => `/find-vehicle/${vehicleSlug(owner)}`;
+
+// পিকআপ ও ট্রাকের hero ছবি — খোঁজা আর বুকিং পাতায়
+export const VEHICLE_HERO_IMAGE = "/images/findvichle/vichles.png";

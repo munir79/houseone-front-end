@@ -11,17 +11,19 @@ import { toBanglaNumber } from "@/lib/toBanglaNumber";
 
 // ২০০ জনের পরে — আরও না এনে খুঁজতে বলা
 const MAX_PAGES = 10;
+// নিজে নিজে শুধু প্রথম ২ পাতা (৪০ জন) — তারপর বোতাম, নইলে নিচের প্রশ্ন-উত্তর আর যোগ দেওয়া পর্যন্ত পৌঁছানো যায় না
+const AUTO_PAGES = 2;
 
 // কোন খোঁজার কার্ড আর লেখা
 const KINDS = {
-  mistri: { Card: ({ row }) => <MistriCard mistri={row} />, ranked: "সারা দেশ — কাজ নিচ্ছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে আপনার এলাকা দিন — কাছের মিস্ত্রিরা আগে দেখাবে।" },
-  vehicle: { Card: ({ row }) => <VehicleCard owner={row} />, ranked: "সারা দেশ — খালি আছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে কোথা থেকে মাল তুলবেন দিন — কাছের গাড়িওয়ালারা আগে দেখাবে।" },
+  mistri: { Card: ({ row }) => <MistriCard mistri={row} />, ranked: "সারা দেশ — কাজ নিচ্ছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে আপনার এলাকা দিন — কাছের মিস্ত্রিরা আগে দেখাবে।", empty: "অন্য কাজ বেছে দেখুন। নতুন মিস্ত্রি প্রতিদিন যোগ দিচ্ছেন।", tooMany: "অনেক মিস্ত্রি — কাজ আর এলাকা বেছে খুঁজলে ঠিকজন দ্রুত পাবেন।" },
+  vehicle: { Card: ({ row }) => <VehicleCard owner={row} />, ranked: "সারা দেশ — খালি আছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে কোথা থেকে মাল তুলবেন দিন — কাছের গাড়িওয়ালারা আগে দেখাবে।", empty: "অন্য গাড়ির ধরন বেছে দেখুন, বা শিফটিং বুক করে দাম নিন।", tooMany: "অনেক গাড়িওয়ালা — এলাকা আর গাড়ির ধরন বেছে খুঁজলে ঠিকজন দ্রুত পাবেন।" },
 };
 
-// খোঁজার ফল — প্রথম ২০ জন Server থেকে; নিচে পৌঁছালে পরের ২০ জন নিজে আসে, বোতামও থাকে
+// খোঁজার ফল — প্রথম ২০ জন Server থেকে; নিচে পৌঁছালে পরের ২০ জন নিজে আসে (একবার), তারপর বোতাম
 // kind — "mistri" বা "vehicle"
 const ProviderResults = ({ kind = "mistri", initial, query, isNearby }) => {
-  const { Card, ranked, hint } = KINDS[kind];
+  const { Card, ranked, hint, empty, tooMany } = KINDS[kind];
   const [items, setItems] = useState(initial.data);
   const [next, setNext] = useState(initial.nextCursor);
   const [pages, setPages] = useState(1);
@@ -53,18 +55,18 @@ const ProviderResults = ({ kind = "mistri", initial, query, isNearby }) => {
   });
   useEffect(() => {
     const end = endRef.current;
-    if (!end || !canLoad || error) return undefined;
+    if (!end || !canLoad || error || pages >= AUTO_PAGES) return undefined;
     const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && loadRef.current(), { rootMargin: "400px" });
     observer.observe(end);
     return () => observer.disconnect();
-  }, [canLoad, error, items.length]);
+  }, [canLoad, error, items.length, pages]);
 
   if (items.length === 0) {
     return (
       <EmptyState
         icon={SearchX}
         title={isNearby ? "এই এলাকায় এখনো কেউ নেই" : "এখনো কেউ নেই"}
-        description={isNearby ? "অন্য কাজ বা কাছের অন্য এলাকা দিয়ে খুঁজে দেখুন, বা এলাকা মুছে সারা দেশে দেখুন।" : "অন্য কাজ বেছে দেখুন। নতুন মিস্ত্রি প্রতিদিন যোগ দিচ্ছেন।"}
+        description={isNearby ? "অন্য কাজ বা কাছের অন্য এলাকা দিয়ে খুঁজে দেখুন, বা এলাকা মুছে সারা দেশে দেখুন।" : empty}
       />
     );
   }
@@ -92,7 +94,7 @@ const ProviderResults = ({ kind = "mistri", initial, query, isNearby }) => {
           আরও দেখুন
         </Button>
       )}
-      {next && pages >= MAX_PAGES && <p className="text-center text-sm text-muted">অনেক মিস্ত্রি — কাজ আর এলাকা বেছে খুঁজলে ঠিকজন দ্রুত পাবেন।</p>}
+      {next && pages >= MAX_PAGES && <p className="text-center text-sm text-muted">{tooMany}</p>}
       {error && <p className="text-center text-sm text-danger">আনা যায়নি — আবার চাপুন।</p>}
     </div>
   );

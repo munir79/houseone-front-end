@@ -140,6 +140,7 @@ export const VEHICLE = API_BASE_URL + 'vehicle';
 export const BOOKING = API_BASE_URL + 'booking';
 export const PUBLIC_VEHICLES = API_BASE_URL + 'public/vehicle';
 export const PUBLIC_VEHICLE = (code) => API_BASE_URL + `public/vehicle/${code}`;
+export const PUBLIC_DRIVER = (token) => API_BASE_URL + `public/driver/${token}`;
 
 // Socket
 export const socketUri = baseUriBackend;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { ClipboardList, LogOut, Plus } from "lucide-react";
+import { CAN_BOOK } from "@/components/booking/BookingGate";
 import Button from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
 import Skeleton from "@/components/ui/Skeleton";
@@ -16,12 +17,8 @@ import { apiSlice } from "@/redux/api/apiSlice";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 import SocketProvider from "@/socket/SocketProvider";
 
-// login ছাড়া খোলা যায় — নতুন অনুরোধ আর কোডে login
-const OPEN_PATHS = ["/booking/new", "/booking/login"];
-// বুকিং করতে পারেন গ্রাহক আর বাড়িওয়ালা; মিস্ত্রি বা গাড়িওয়ালা নিজের portal এ
-const CAN_BOOK = ["customer", "owner"];
 
-// গ্রাহকের শিফটিং বুকিং — হালকা উপরের menu, ফোনে সহজ
+// গ্রাহকের নিজের বুকিং (তালিকা আর একটা বুকিং) — login লাগে; নতুন অনুরোধ আর login public পাতায়
 const BookingShell = ({ children }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -29,20 +26,15 @@ const BookingShell = ({ children }) => {
   const token = useAuthToken();
   const { data: account } = useGetMyProfileQuery(undefined, { skip: !token });
   const accountType = account?.data?.accountType ?? null;
-  const isOpenPath = OPEN_PATHS.includes(pathname);
 
   // redirect এর আগে সরাসরি browser এ দেখা — hook এর এক মুহূর্তের খালি মানে ভুল করে login এ না পাঠায়
   useEffect(() => {
-    if (!getToken() && !isOpenPath) router.replace("/booking/login");
-  }, [token, isOpenPath, router]);
+    if (!getToken()) router.replace("/booking/login");
+  }, [token, router]);
 
   useEffect(() => {
     if (accountType && !CAN_BOOK.includes(accountType)) router.replace(HOME_OF[accountType] ?? "/");
   }, [accountType, router]);
-
-  useEffect(() => {
-    if (getToken() && pathname === "/booking/login") router.replace("/booking");
-  }, [token, pathname, router]);
 
   const handleLogout = () => {
     clearAuth();
@@ -57,7 +49,7 @@ const BookingShell = ({ children }) => {
     </Link>
   );
 
-  const body = !token && !isOpenPath ? <Skeleton className="h-48 w-full" /> : children;
+  const body = !token ? <Skeleton className="h-48 w-full" /> : children;
 
   return (
     <div className="min-h-screen bg-background">

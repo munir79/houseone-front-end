@@ -3,6 +3,7 @@
 import { CalendarCheck } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
+import DriverLinkButton from "@/components/vehicle/DriverLinkButton";
 import RequestSummary from "@/components/vehicle/RequestSummary";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
@@ -61,6 +62,13 @@ const VehicleBookingsPage = () => {
                   onChange={(e) => e.target.value && handleAssign(bid.request.code, e.target.value)}
                 />
               )}
+              {profile?.kind === "company" && bid.assignedVehicle && profile.vehicles.some(({ _id, driverPhone }) => _id === bid.assignedVehicle && driverPhone) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <DriverLinkButton vehicleId={bid.assignedVehicle} />
+                  <span className="text-xs text-muted">চালক link এ এই কাজ দেখবেন</span>
+                </div>
+              )}
+              {profile?.kind === "company" && bid.placedBy && <p className="text-xs text-muted">দাম দিয়েছেন: {bid.placedBy}</p>}
             </Card>
           ))}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
@@ -18,6 +18,7 @@ import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
 import { clearAuth, getToken } from "@/lib/authStorage";
 import { cn } from "@/lib/cn";
 import { getErrorMessage } from "@/lib/getErrorMessage";
+import { isNavActive } from "@/lib/navigation";
 import { HOME_OF } from "@/lib/portals";
 import { apiSlice } from "@/redux/api/apiSlice";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
@@ -49,6 +50,13 @@ const ProviderShell = ({ portal, children }) => {
   const { isCollapsed, toggleSidebar } = useSidebarCollapsed();
   // সেভের পরে নতুন তথ্য আসার আগে পুরনো "প্রোফাইল নেই" দেখে setup এ ফেরত পাঠায় না
   const needsSetup = isOwnType && !isProfileLoading && !isFetching && mine && !profile;
+  // কার কোন menu — গাড়িওয়ালা কোম্পানির ম্যানেজার মালিকের সব পাতা দেখেন না
+  const shown = useMemo(() => {
+    if (!profile || !portal.navFor) return portal;
+    const nav = portal.navFor(profile);
+    return { ...portal, nav, bottomNav: portal.bottomNav.filter((item) => nav.includes(item)) };
+  }, [portal, profile]);
+  const isBlocked = Boolean(profile) && shown.nav !== portal.nav && portal.nav.some((item) => !shown.nav.includes(item) && isNavActive(pathname, item));
 
   useEffect(() => {
     if (!getToken()) router.replace(`${portal.base}/login`);
@@ -62,6 +70,10 @@ const ProviderShell = ({ portal, children }) => {
   useEffect(() => {
     if (needsSetup && !isSetup) router.replace(`${portal.base}/setup`);
   }, [needsSetup, isSetup, router, portal.base]);
+
+  useEffect(() => {
+    if (isBlocked) router.replace(portal.base);
+  }, [isBlocked, router, portal.base]);
 
   const handleLogout = () => {
     clearAuth();
@@ -77,7 +89,7 @@ const ProviderShell = ({ portal, children }) => {
     );
   }
 
-  if (!token || !isOwnType || isProfileLoading || !mine || (needsSetup && !isSetup) || (!profile && !isSetup)) {
+  if (!token || !isOwnType || isProfileLoading || !mine || (needsSetup && !isSetup) || (!profile && !isSetup) || isBlocked) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
         <Skeleton className="h-12 w-full" />
@@ -111,7 +123,7 @@ const ProviderShell = ({ portal, children }) => {
 
   // বাড়িওয়ালার dashboard এর মতো — বাঁয়ে sidebar, উপরে header, ফোনে নিচে menu
   return (
-    <ProviderPortalProvider portal={portal}>
+    <ProviderPortalProvider portal={shown}>
       <SocketProvider token={token}>
         <div className="min-h-screen bg-background">
           <ProviderSidebar isCollapsed={isCollapsed} />

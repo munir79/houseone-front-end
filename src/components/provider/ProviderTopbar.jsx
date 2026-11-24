@@ -18,6 +18,9 @@ const ProfileMenu = ({ profile, account, onLogout }) => {
   const portal = useProviderPortal();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  // কোম্পানির ম্যানেজার — নিজের নাম, নিচে কোন কোম্পানির
+  const isManager = profile.myRole === "manager";
+  const name = isManager ? account?.name || profile.name : profile.name;
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -41,10 +44,10 @@ const ProfileMenu = ({ profile, account, onLogout }) => {
         onClick={() => setIsOpen((prev) => !prev)}
         className="flex min-h-11 items-center gap-2 rounded-xl p-1 text-left transition-colors hover:bg-primary-soft lg:pr-2"
       >
-        <MistriAvatar photo={profile.photo?.url} name={profile.name} size="h-10 w-10 text-sm rounded-full!" />
+        <MistriAvatar photo={isManager ? null : profile.photo?.url} name={name} size="h-10 w-10 text-sm rounded-full!" />
         <span className="hidden max-w-36 min-w-0 lg:block">
-          <span className="block truncate text-sm font-semibold">{profile.name}</span>
-          <span className="block truncate text-xs text-muted">{portal.label}</span>
+          <span className="block truncate text-sm font-semibold">{name}</span>
+          <span className="block truncate text-xs text-muted">{isManager ? `${profile.name} · ম্যানেজার` : portal.label}</span>
         </span>
         <ChevronDown className={cn("hidden h-4 w-4 shrink-0 text-muted transition-transform lg:block", isOpen && "rotate-180")} aria-hidden="true" />
       </button>
@@ -52,13 +55,16 @@ const ProfileMenu = ({ profile, account, onLogout }) => {
       {isOpen && (
         <div className="absolute top-full right-0 z-50 mt-2 w-64 rounded-2xl border border-border bg-surface p-1.5 shadow-card">
           <div className="border-b border-border px-3 py-2">
-            <p className="text-sm font-semibold wrap-break-word">{profile.name}</p>
+            <p className="text-sm font-semibold wrap-break-word">{name}</p>
+            {isManager && <p className="text-xs wrap-break-word text-muted">{profile.name} এর ম্যানেজার</p>}
             <p className="text-xs wrap-break-word text-muted">{account?.email}</p>
           </div>
-          <Link href={`${portal.base}/profile`} onClick={() => setIsOpen(false)} className={itemClass}>
-            <UserRound className="h-4 w-4" aria-hidden="true" />
-            আমার প্রোফাইল
-          </Link>
+          {portal.nav.some(({ href }) => href === `${portal.base}/profile`) && (
+            <Link href={`${portal.base}/profile`} onClick={() => setIsOpen(false)} className={itemClass}>
+              <UserRound className="h-4 w-4" aria-hidden="true" />
+              আমার প্রোফাইল
+            </Link>
+          )}
           <Link href={`${portal.base}/settings`} onClick={() => setIsOpen(false)} className={itemClass}>
             <Settings className="h-4 w-4" aria-hidden="true" />
             সেটিংস

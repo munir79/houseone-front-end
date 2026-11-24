@@ -1,7 +1,7 @@
 'use client';
 
 import { apiSlice } from "@/redux/api/apiSlice";
-import { VEHICLE } from "@/utils/url";
+import { PUBLIC_DRIVER, VEHICLE } from "@/utils/url";
 
 // গাড়িওয়ালার নিজের portal — প্রোফাইল, গাড়ি, ব্যস্ত কি না, রেটিং, হিসাব
 export const vehicleApi = apiSlice.injectEndpoints({
@@ -26,6 +26,18 @@ export const vehicleApi = apiSlice.injectEndpoints({
     reportCustomerNoShow: builder.mutation({ query: (code) => ({ url: `${VEHICLE}/requests/${code}/no-show`, method: "POST" }), invalidatesTags: ["Booking"] }),
     markJobDone: builder.mutation({ query: (code) => ({ url: `${VEHICLE}/requests/${code}/done`, method: "POST" }), invalidatesTags: ["Booking"] }),
     getMyVehicleBids: builder.query({ query: (status) => ({ url: `${VEHICLE}/bids`, params: status ? { status } : {} }), providesTags: ["Booking"] }),
+    // কোম্পানির টিম — ম্যানেজার আর চালকের link
+    getVehicleTeam: builder.query({ query: () => `${VEHICLE}/team`, providesTags: ["VehicleTeam"] }),
+    inviteVehicleManager: builder.mutation({ query: (email) => ({ url: `${VEHICLE}/team`, method: "POST", body: { email } }), invalidatesTags: ["VehicleTeam"] }),
+    removeVehicleManager: builder.mutation({ query: (id) => ({ url: `${VEHICLE}/team/${id}`, method: "DELETE" }), invalidatesTags: ["VehicleTeam"] }),
+    getVehicleInvites: builder.query({ query: () => `${VEHICLE}/invites`, providesTags: ["VehicleTeam"] }),
+    answerVehicleInvite: builder.mutation({ query: ({ id, accept }) => ({ url: `${VEHICLE}/invites/${id}/${accept ? "accept" : "decline"}`, method: "POST" }), invalidatesTags: ["VehicleTeam", "Vehicle", "Booking"] }),
+    leaveVehicleTeam: builder.mutation({ query: () => ({ url: `${VEHICLE}/team/leave`, method: "POST" }), invalidatesTags: ["VehicleTeam", "Vehicle", "Booking"] }),
+    createDriverLink: builder.mutation({ query: (vehicleId) => ({ url: `${VEHICLE}/drivers/${vehicleId}/link`, method: "POST" }), invalidatesTags: ["VehicleTeam"] }),
+    revokeDriverLink: builder.mutation({ query: (vehicleId) => ({ url: `${VEHICLE}/drivers/${vehicleId}/link`, method: "DELETE" }), invalidatesTags: ["VehicleTeam"] }),
+    // চালকের পাতা — login ছাড়া
+    getDriverJobs: builder.query({ query: (token) => PUBLIC_DRIVER(token), providesTags: ["DriverJobs"] }),
+    driverJobDone: builder.mutation({ query: ({ token, code }) => ({ url: `${PUBLIC_DRIVER(token)}/jobs/${code}/done`, method: "POST" }), invalidatesTags: ["DriverJobs"] }),
     flagVehicleReview: builder.mutation({ query: ({ id, note }) => ({ url: `${VEHICLE}/me/reviews/${id}/flag`, method: "POST", body: { note } }), invalidatesTags: ["Vehicle"] }),
   }),
 });
@@ -50,4 +62,14 @@ export const {
   useAnswerDateChangeMutation,
   useReportCustomerNoShowMutation,
   useMarkJobDoneMutation,
+  useGetVehicleTeamQuery,
+  useInviteVehicleManagerMutation,
+  useRemoveVehicleManagerMutation,
+  useGetVehicleInvitesQuery,
+  useAnswerVehicleInviteMutation,
+  useLeaveVehicleTeamMutation,
+  useCreateDriverLinkMutation,
+  useRevokeDriverLinkMutation,
+  useGetDriverJobsQuery,
+  useDriverJobDoneMutation,
 } = vehicleApi;

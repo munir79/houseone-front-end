@@ -9,7 +9,8 @@ import LinkButton from "@/components/ui/LinkButton";
 import Logo from "@/components/ui/Logo";
 import { useAuthToken } from "@/hooks/useAuthToken";
 import { cn } from "@/lib/cn";
-import { FIND_LINKS } from "@/lib/portals";
+import { FIND_LINKS, HOME_OF } from "@/lib/portals";
+import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 
 // ফোনের menu তে প্রতিটার পাশে ছোট icon
 const ICONS = { "/to-let": Home, "/find-mistri": Wrench, "/find-vehicle": Truck, "/find-engineer": HardHat };
@@ -19,6 +20,11 @@ const PublicHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const token = useAuthToken();
+  // login করা — নিজের জায়গায় ফেরা; গ্রাহকের "আমার বুকিং", বাকিদের নিজের dashboard
+  const { data: account } = useGetMyProfileQuery(undefined, { skip: !token });
+  const accountType = account?.data?.accountType;
+  const homeHref = HOME_OF[accountType] ?? "/dashboard";
+  const homeLabel = accountType === "customer" ? "আমার বুকিং" : "Go to Dashboard";
 
   const closeMenu = () => setIsMenuOpen(false);
   const isActive = (href) => pathname === href || pathname.startsWith(`${href}/`);
@@ -45,7 +51,7 @@ const PublicHeader = () => {
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
           {token ? (
-            <LinkButton href="/dashboard">Go to Dashboard</LinkButton>
+            <LinkButton href={homeHref}>{homeLabel}</LinkButton>
           ) : (
             <>
               <LinkButton href="/login" variant="ghost">
@@ -87,8 +93,8 @@ const PublicHeader = () => {
 
           <div className="mt-2 flex flex-col gap-2">
             {token ? (
-              <LinkButton href="/dashboard" fullWidth onClick={closeMenu}>
-                Go to Dashboard
+              <LinkButton href={homeHref} fullWidth onClick={closeMenu}>
+                {homeLabel}
               </LinkButton>
             ) : (
               <>

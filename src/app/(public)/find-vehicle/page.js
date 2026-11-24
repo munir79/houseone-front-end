@@ -1,13 +1,14 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Gavel, PackageCheck, Search, ShieldCheck, Tags, Truck } from "lucide-react";
+import { Gavel, Search, Truck } from "lucide-react";
 import LastPlaceRedirect from "@/components/provider/LastPlaceRedirect";
 import ProviderResults from "@/components/provider/ProviderResults";
-import { HowItWorks, VehicleFaq } from "@/components/vehicle/VehicleGuide";
+import { HowItWorks, TrustStrip, VehicleFaq } from "@/components/vehicle/VehicleGuide";
 import VehicleSearch, { VEHICLE_PLACE_KEY } from "@/components/vehicle/VehicleSearch";
 import LinkButton from "@/components/ui/LinkButton";
 import { vehiclePublicApi } from "@/lib/publicVehicle";
-import { VEHICLE_TYPES } from "@/lib/vehicleOptions";
+import { VEHICLE_HERO_IMAGE, VEHICLE_TYPES } from "@/lib/vehicleOptions";
 
 const headingOf = (params) => {
   const type = VEHICLE_TYPES.find(({ key }) => key === params.type)?.name;
@@ -26,13 +27,6 @@ export async function generateMetadata({ searchParams }) {
   return { title, description, alternates: { canonical: "/find-vehicle" }, openGraph: { title, description, type: "website" } };
 }
 
-const TRUST = [
-  { icon: ShieldCheck, title: "যাচাই করা গাড়িওয়ালা", text: "রেটিং, শেষ করা কাজ আর গ্রাহকের মতামত দেখে বাছুন" },
-  { icon: Tags, title: "একাধিক দাম দেখুন", text: "একবার লিখুন, কয়েকজনের দাম পান — একে অপরের দাম কেউ দেখেন না" },
-  { icon: PackageCheck, title: "প্যাকিং ও লোক", text: "মাল তোলা-নামানো আর প্যাকিংয়ের সেবাসহ" },
-  { icon: Truck, title: "ভ্যান থেকে বড় ট্রাক", text: "ছোট মাল থেকে পুরো বাসা — সব মাপের গাড়ি" },
-];
-
 // পিকআপ ও ট্রাক ভাড়া — login ছাড়া, সবার জন্য; Server এ তৈরি, তাই দ্রুত খোলে ও Google পড়তে পারে
 export default async function FindVehiclePage({ searchParams }) {
   const params = await searchParams;
@@ -44,10 +38,12 @@ export default async function FindVehiclePage({ searchParams }) {
   return (
     <>
       {isBlank && <LastPlaceRedirect storageKey={VEHICLE_PLACE_KEY} path="/find-vehicle" />}
-      <section className="relative isolate overflow-hidden bg-sidebar">
-        {/* ছবি না থাকা পর্যন্ত — সবুজ আভা আর বড় হালকা ট্রাক */}
-        <div className="absolute inset-0 -z-10 bg-linear-to-br from-sidebar via-sidebar to-primary/60" />
-        <Truck className="absolute -right-10 bottom-0 -z-10 h-72 w-72 text-sidebar-foreground/5 md:h-96 md:w-96" aria-hidden="true" />
+      {/* ছবি আলাদা ঘরে কাটা — এলাকার তালিকা hero র নিচে বেরোতে পারে */}
+      <section className="relative isolate bg-sidebar">
+        <div className="absolute inset-0 -z-10 overflow-hidden">
+          <Image src={VEHICLE_HERO_IMAGE} alt="" fill priority sizes="100vw" className="object-cover object-[80%_center]" />
+          <div className="absolute inset-0 bg-linear-to-r from-sidebar/95 via-sidebar/80 to-sidebar/25" />
+        </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:px-6 md:py-16">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-sidebar-accent">পিকআপ ও ট্রাক ভাড়া · কোনো কমিশন নেই</p>
@@ -85,19 +81,7 @@ export default async function FindVehiclePage({ searchParams }) {
       </section>
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
-        <ul data-vehicle-trust className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {TRUST.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <span className="text-sm font-semibold">{title}</span>
-              <span className="text-xs text-muted">{text}</span>
-            </li>
-          ))}
-        </ul>
-
-        <HowItWorks />
+        <TrustStrip />
 
         <div id="results" className="scroll-mt-20">
           {initial ? (
@@ -110,15 +94,20 @@ export default async function FindVehiclePage({ searchParams }) {
           )}
         </div>
 
-        <VehicleFaq />
+        <HowItWorks />
 
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-6 text-center">
-          <p className="font-semibold">আপনার কি ভ্যান, পিকআপ বা ট্রাক আছে?</p>
-          <p className="text-sm text-muted">একক মালিক বা কোম্পানি — বিনামূল্যে প্রোফাইল খুলুন, কাছের গ্রাহক সরাসরি ফোন করবেন। কোনো কমিশন নেই।</p>
-          <LinkButton href="/vehicle/join" variant="outline" size="sm" className="mt-1">
-            <Truck className="h-4 w-4" aria-hidden="true" />
-            গাড়িওয়ালা হিসেবে যোগ দিন
-          </LinkButton>
+        {/* বড় পর্দায় প্রশ্ন আর যোগ দেওয়া পাশাপাশি — নিচে কম নামতে হয় */}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <VehicleFaq />
+
+          <div data-vehicle-join className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-6 text-center lg:mt-10">
+            <p className="font-semibold">আপনার কি ভ্যান, পিকআপ বা ট্রাক আছে?</p>
+            <p className="text-sm text-muted">একক মালিক বা কোম্পানি — বিনামূল্যে প্রোফাইল খুলুন, কাছের গ্রাহক সরাসরি ফোন করবেন। কোনো কমিশন নেই।</p>
+            <LinkButton href="/vehicle/join" variant="outline" size="sm" className="mt-1">
+              <Truck className="h-4 w-4" aria-hidden="true" />
+              গাড়িওয়ালা হিসেবে যোগ দিন
+            </LinkButton>
+          </div>
         </div>
       </div>
     </>

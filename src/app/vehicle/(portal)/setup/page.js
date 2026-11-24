@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import TeamInvites from "@/components/vehicle/TeamInvites";
 import VehicleProfileForm from "@/components/vehicle/VehicleProfileForm";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 import { useGetMyVehicleProfileQuery } from "@/redux/features/vehicle/vehicleApi";
@@ -20,6 +21,7 @@ const VehicleSetupPage = () => {
 
   return (
     <>
+      <TeamInvites />
       <div>
         <p className="text-sm font-semibold text-primary">মাত্র ৩ ধাপ · ৩ মিনিট</p>
         <h1 className="mt-1 text-2xl font-bold">প্রোফাইল চালু করুন</h1>

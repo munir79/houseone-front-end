@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertTriangle, BadgeCheck, BarChart3, Check, ChevronRight, ExternalLink, Gauge, MapPin, QrCode, Star } from "lucide-react";
 import BusyToggle from "@/components/provider/BusyToggle";
+import ManagerDashboard from "@/components/vehicle/ManagerDashboard";
 import Card from "@/components/ui/Card";
 import LinkButton from "@/components/ui/LinkButton";
 import { cn } from "@/lib/cn";
@@ -44,10 +45,12 @@ const StatCard = ({ icon: Icon, label, children, soon = false, className, ...pro
 // গাড়িওয়ালার ড্যাশবোর্ড — কাজ নিচ্ছি কি না, প্রোফাইল কতটা পূরণ, কী বাকি, গাড়ি ও এলাকা
 const VehicleDashboardPage = () => {
   const { data } = useGetMyVehicleProfileQuery();
-  const { data: statsData } = useGetVehicleStatsQuery(undefined, { refetchOnMountOrArgChange: 60 });
   const profile = data?.data;
+  const isManager = profile?.myRole === "manager";
+  const { data: statsData } = useGetVehicleStatsQuery(undefined, { refetchOnMountOrArgChange: 60, skip: !profile || isManager });
   const totals = statsData?.data?.totals;
   if (!profile) return null;
+  if (isManager) return <ManagerDashboard profile={profile} />;
 
   const todo = TODO.map((item) => ({ ...item, done: isDone(profile, item.key) }));
   const left = todo.filter(({ done }) => !done).length;
@@ -146,7 +149,7 @@ const VehicleDashboardPage = () => {
             </div>
             <p className={cn("flex items-center gap-1.5 border-t border-border pt-3 text-sm", profile.isVerified ? "text-success" : "text-muted")}>
               <BadgeCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {profile.isVerified ? "যাচাই করা মিস্ত্রি" : "এখনো যাচাই হয়নি"}
+              {profile.isVerified ? "যাচাই করা গাড়িওয়ালা" : "এখনো যাচাই হয়নি"}
             </p>
           </Card>
 
