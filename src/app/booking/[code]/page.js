@@ -19,6 +19,7 @@ import { toBanglaNumber } from "@/lib/toBanglaNumber";
 import { useAskBidQuestionMutation, useCancelBookingMutation, useChooseBidMutation, useGetMyBookingQuery } from "@/redux/features/booking/bookingApi";
 import { useSocketEvent } from "@/socket/useSocketEvent";
 import BookingActions from "@/components/booking/BookingActions";
+import MistriSuggest from "@/components/booking/MistriSuggest";
 
 const includesOf = (bid) => [bid.includesLoad && "তোলা", bid.includesUnload && "নামানো", bid.includesPacking && "প্যাকিং"].filter(Boolean);
 
@@ -200,9 +201,10 @@ const BookingDetailPage = ({ params }) => {
       </div>
 
       {isBooked && <BookingActions request={request} />}
+      {isBooked && <MistriSuggest to={request.to} />}
 
       {request.status === "open" && (
-        <Button variant="ghost" className="w-fit text-danger" onClick={() => setIsCancelOpen(true)}>
+        <Button variant="ghost" className="w-fit text-danger!" onClick={() => setIsCancelOpen(true)}>
           অনুরোধ বাতিল করুন
         </Button>
       )}

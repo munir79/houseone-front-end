@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Gavel, PackageCheck, Search, ShieldCheck, Tags, Truck } from "lucide-react";
 import LastPlaceRedirect from "@/components/provider/LastPlaceRedirect";
 import ProviderResults from "@/components/provider/ProviderResults";
+import { HowItWorks, VehicleFaq } from "@/components/vehicle/VehicleGuide";
 import VehicleSearch, { VEHICLE_PLACE_KEY } from "@/components/vehicle/VehicleSearch";
 import LinkButton from "@/components/ui/LinkButton";
 import { vehiclePublicApi } from "@/lib/publicVehicle";
@@ -96,6 +97,8 @@ export default async function FindVehiclePage({ searchParams }) {
           ))}
         </ul>
 
+        <HowItWorks />
+
         <div id="results" className="scroll-mt-20">
           {initial ? (
             <ProviderResults key={query} kind="vehicle" initial={initial} query={query} isNearby={hasPlace} />
@@ -106,6 +109,8 @@ export default async function FindVehiclePage({ searchParams }) {
             </div>
           )}
         </div>
+
+        <VehicleFaq />
 
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-6 text-center">
           <p className="font-semibold">আপনার কি ভ্যান, পিকআপ বা ট্রাক আছে?</p>

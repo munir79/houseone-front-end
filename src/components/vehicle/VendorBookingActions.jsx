@@ -75,7 +75,7 @@ const VendorBookingActions = ({ request }) => {
           </Button>
         )}
         {isBooked && !afterStart && (
-          <Button variant="ghost" className="text-danger" data-vendor-cancel onClick={() => setOpen("cancel")}>
+          <Button variant="ghost" className="text-danger!" data-vendor-cancel onClick={() => setOpen("cancel")}>
             কাজ বাতিল
           </Button>
         )}

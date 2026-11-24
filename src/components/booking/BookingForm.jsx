@@ -37,6 +37,20 @@ const readDraft = () => {
   }
 };
 
+// বাড়িওয়ালা বা অন্য পাতা থেকে আসা link — কোথা থেকে আর কবে আগে থেকে বসানো
+// ?from_lat=&from_lng=&from_area=&from_district=&day=&kind=
+const prefillFromLink = (draft) => {
+  const params = new URLSearchParams(window.location.search);
+  const lat = Number(params.get("from_lat"));
+  const lng = Number(params.get("from_lng"));
+  const area = (params.get("from_area") ?? "").slice(0, 60);
+  const next = { ...draft };
+  if (lat && lng) next.from = { ...draft.from, place: { label: area || "বাসা", lat, lng }, areaName: area || draft.from.areaName, district: params.get("from_district") || draft.from.district };
+  if (params.get("day")) next.day = params.get("day");
+  if (BOOKING_KINDS.some(({ value }) => value === params.get("kind"))) next.kind = params.get("kind");
+  return next;
+};
+
 // বড় বোতামের বাছাই — একটা চাপলে বাছা
 const Choice = ({ options, value, onChange, name, columns = "grid-cols-2 sm:grid-cols-3" }) => (
   <div role="radiogroup" className={cn("grid gap-2", columns)}>
@@ -86,7 +100,7 @@ const BookingForm = () => {
 
   // আগের লেখা ফিরিয়ে আনা — শুধু browser এ, তাই পাতা খোলার পরে
   useEffect(() => {
-    const draft = readDraft();
+    const draft = prefillFromLink(readDraft());
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues(days.includes(draft.day) ? draft : { ...draft, day: "" });
     setIsRestored(true);

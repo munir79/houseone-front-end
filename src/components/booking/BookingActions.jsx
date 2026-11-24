@@ -129,7 +129,7 @@ const BookingActions = ({ request }) => {
           </Button>
         )}
         {isBooked && beforeJob && (
-          <Button variant="ghost" className="text-danger" data-cancel-booked onClick={() => setOpen("cancel")}>
+          <Button variant="ghost" className="text-danger!" data-cancel-booked onClick={() => setOpen("cancel")}>
             বুকিং বাতিল
           </Button>
         )}

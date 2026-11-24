@@ -24,6 +24,7 @@ import TermsCard from "@/components/tenantForm/TermsCard";
 import ActionMenu from "@/components/ui/ActionMenu";
 import NidField from "@/components/tenant/NidField";
 import Badge from "@/components/ui/Badge";
+import ShiftingLinkButton from "@/components/booking/ShiftingLinkButton";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import DetailHeader from "@/components/ui/DetailHeader";
@@ -251,6 +252,7 @@ const TenancyDetails = ({ tenancyId, embedded = false, extraTabs = [], leading =
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
+              {!isShop && daysLeft > 0 && <ShiftingLinkButton tenancy={tenancy} />}
               <Button variant="outline" size="sm" onClick={() => setIsNoticeOpen(true)}>
                 Change Date
               </Button>
