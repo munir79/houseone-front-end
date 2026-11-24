@@ -3,10 +3,13 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import WaitlistForm from "@/components/public/WaitlistForm";
 
+// চালু হয়ে যাওয়া portal — পুরনো link নতুন যোগ দেওয়ার পাতায়
+const LIVE = { vehicle: "/vehicle/join", engineer: "/engineer/join" };
+
 const KINDS = {
   engineer: {
     title: "ইঞ্জিনিয়ার ও নির্মাণ — আগাম নাম লেখান",
-    intro: "ডেভেলপার, ঠিকাদার, স্থপতি, ইঞ্জিনিয়ার বা interior design — portal চালু হলেই ইমেইলে জানাব। প্রথম মাস বিনামূল্যে।",
+    intro: "ডেভেলপার, ঠিকাদার, আর্কিটেক্ট, ইঞ্জিনিয়ার বা interior design — portal চালু হলেই ইমেইলে জানাব। প্রথম মাস বিনামূল্যে।",
     find: "/find-engineer",
   },
 };
@@ -19,8 +22,8 @@ export async function generateMetadata({ params }) {
 // যে portal এখনো চালু হয়নি — সেবাদাতার আগাম নাম লেখানো
 export default async function JoinWaitlistPage({ params }) {
   const { kind } = await params;
-  // গাড়িওয়ালার portal চালু — আগাম নামের বদলে সরাসরি account
-  if (kind === "vehicle") permanentRedirect("/vehicle/join");
+  // portal চালু — আগাম নামের বদলে সরাসরি account
+  if (LIVE[kind]) permanentRedirect(LIVE[kind]);
   const page = KINDS[kind];
   if (!page) notFound();
 

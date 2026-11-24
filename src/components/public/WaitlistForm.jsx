@@ -11,7 +11,7 @@ import { API_BASE_URL } from "@/utils/url";
 
 export const WAITLIST_SERVICES = {
   vehicle: ["ভ্যান", "পিকআপ", "ছোট ট্রাক", "বড় ট্রাক", "কাভার্ড ভ্যান", "মালামাল তোলার লোক"],
-  engineer: ["ডেভেলপার / নির্মাণ প্রতিষ্ঠান", "ঠিকাদার", "স্থপতি / নকশা", "ইঞ্জিনিয়ার", "Interior design"],
+  engineer: ["ডেভেলপার / নির্মাণ প্রতিষ্ঠান", "ঠিকাদার", "আর্কিটেক্ট / নকশা", "ইঞ্জিনিয়ার", "Interior design"],
 };
 
 const send = async (body) => {

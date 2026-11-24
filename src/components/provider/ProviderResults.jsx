@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MapPin, SearchX } from "lucide-react";
+import EngineerCard from "@/components/engineer/EngineerCard";
 import MistriCard from "@/components/mistri/MistriCard";
 import VehicleCard from "@/components/vehicle/VehicleCard";
 import Button from "@/components/ui/Button";
@@ -17,6 +18,7 @@ const AUTO_PAGES = 2;
 // কোন খোঁজার কার্ড আর লেখা
 const KINDS = {
   mistri: { Card: ({ row }) => <MistriCard mistri={row} />, ranked: "সারা দেশ — কাজ নিচ্ছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে আপনার এলাকা দিন — কাছের মিস্ত্রিরা আগে দেখাবে।", empty: "অন্য কাজ বেছে দেখুন। নতুন মিস্ত্রি প্রতিদিন যোগ দিচ্ছেন।", tooMany: "অনেক মিস্ত্রি — কাজ আর এলাকা বেছে খুঁজলে ঠিকজন দ্রুত পাবেন।" },
+  engineer: { Card: ({ row }) => <EngineerCard engineer={row} />, ranked: "যাচাই করা, বেশি প্রকল্প আর ভালো রেটিং আগে", hint: "", empty: "অন্য জেলা বা কাজের ধরন দিয়ে দেখুন। নতুনরা প্রতিদিন যোগ দিচ্ছেন।", tooMany: "অনেকজন — জেলা আর কাজের ধরন বেছে খুঁজলে ঠিকজন দ্রুত পাবেন।" },
   vehicle: { Card: ({ row }) => <VehicleCard owner={row} />, ranked: "সারা দেশ — খালি আছেন, যাচাই করা আর ভালো রেটিং আগে", hint: "উপরে কোথা থেকে মাল তুলবেন দিন — কাছের গাড়িওয়ালারা আগে দেখাবে।", empty: "অন্য গাড়ির ধরন বেছে দেখুন, বা শিফটিং বুক করে দাম নিন।", tooMany: "অনেক গাড়িওয়ালা — এলাকা আর গাড়ির ধরন বেছে খুঁজলে ঠিকজন দ্রুত পাবেন।" },
 };
 
@@ -77,7 +79,7 @@ const ProviderResults = ({ kind = "mistri", initial, query, isNearby }) => {
         <span className="font-semibold text-foreground">{next ? "২০+ জন" : `${toBanglaNumber(items.length)} জন`}</span>
         <span>· {isNearby ? "কাছের আগে" : ranked}</span>
       </p>
-      {!isNearby && (
+      {!isNearby && hint && (
         <p data-nearby-hint className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2.5 text-sm text-primary">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
           {hint}

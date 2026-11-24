@@ -141,6 +141,10 @@ export const BOOKING = API_BASE_URL + 'booking';
 export const JOB = API_BASE_URL + 'job';
 export const PUBLIC_VEHICLES = API_BASE_URL + 'public/vehicle';
 export const PUBLIC_VEHICLE = (code) => API_BASE_URL + `public/vehicle/${code}`;
+export const ENGINEER = API_BASE_URL + 'engineer';
+export const PUBLIC_ENGINEERS = API_BASE_URL + 'public/engineer';
+export const PUBLIC_ENGINEER = (code) => API_BASE_URL + `public/engineer/${code}`;
+export const PUBLIC_FEEDBACK = (token) => API_BASE_URL + `public/feedback/${token}`;
 export const PUBLIC_DRIVER = (token) => API_BASE_URL + `public/driver/${token}`;
 
 // Socket
