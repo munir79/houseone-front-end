@@ -15,7 +15,7 @@ export const MAX_WORK_TYPES = 6;
 const DEBOUNCE_MS = 300;
 
 // শুরুর তালিকার ধরনের icon — নিজে যোগ করা ধরনে সাধারণ যন্ত্র
-const WORK_ICONS = {
+export const WORK_ICONS = {
   Electrician: Zap,
   Plumber: Droplets,
   Gas: Flame,

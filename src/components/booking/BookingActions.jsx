@@ -28,17 +28,16 @@ const run = async (work, success, fallback) => {
   }
 };
 
-// কাজের পরে — তারা, ট্যাগ, মন্তব্য; গাড়িওয়ালার পাতায় "যাচাই করা বুকিং" রেটিং হিসেবে
-const RateBooking = ({ code, vendorName }) => {
+// কাজের পরে — তারা, ট্যাগ, মন্তব্য; সেবাদাতার পাতায় যাচাই করা রেটিং হিসেবে (গাড়ি আর মিস্ত্রি দুটোতেই)
+export const RatingCard = ({ name, isLoading, onSubmit }) => {
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState([]);
   const [comment, setComment] = useState("");
-  const [rate, { isLoading }] = useRateBookingMutation();
   const toggle = (tag) => setTags((prev) => (prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]));
 
   return (
     <Card data-booking-rate className="flex flex-col gap-3 border-2 border-primary/30">
-      <h2 className="text-base font-bold wrap-break-word">{vendorName}-এর কাজ কেমন হয়েছে?</h2>
+      <h2 className="text-base font-bold wrap-break-word">{name}-এর কাজ কেমন হয়েছে?</h2>
       <div className="flex gap-1" role="radiogroup" aria-label="কত তারা">
         {[1, 2, 3, 4, 5].map((value) => (
           <button key={value} type="button" role="radio" aria-checked={stars === value} aria-label={`${toBanglaNumber(value)} তারা`} data-booking-star={value} onClick={() => setStars(value)} className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-background">
@@ -54,11 +53,16 @@ const RateBooking = ({ code, vendorName }) => {
         ))}
       </div>
       <Textarea id="bookingRateComment" label="কিছু বলতে চাইলে (ঐচ্ছিক)" rows={2} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} />
-      <Button isLoading={isLoading} className="w-full sm:w-fit" onClick={() => (stars ? run(() => rate({ code, stars, tags, comment }).unwrap(), "ধন্যবাদ! রেটিং দেওয়া হয়েছে", "দেওয়া যায়নি।") : toast.error("কত তারা — বাছুন"))}>
+      <Button isLoading={isLoading} className="w-full sm:w-fit" onClick={() => (stars ? onSubmit({ stars, tags, comment }) : toast.error("কত তারা — বাছুন"))}>
         রেটিং দিন
       </Button>
     </Card>
   );
+};
+
+const RateBooking = ({ code, vendorName }) => {
+  const [rate, { isLoading }] = useRateBookingMutation();
+  return <RatingCard name={vendorName} isLoading={isLoading} onSubmit={(body) => run(() => rate({ code, ...body }).unwrap(), "ধন্যবাদ! রেটিং দেওয়া হয়েছে", "দেওয়া যায়নি।")} />;
 };
 
 // তারিখ বদলের অনুরোধ — গাড়িওয়ালা মানলে নতুন তারিখে, না পারলে অনুরোধ আবার খোলা

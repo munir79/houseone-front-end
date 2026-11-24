@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import { Wrench } from "lucide-react";
+import Link from "next/link";
+import { Hand, Search, Wrench } from "lucide-react";
 import LastPlaceRedirect from "@/components/provider/LastPlaceRedirect";
 import ProviderResults from "@/components/provider/ProviderResults";
 import MistriSearch from "@/components/mistri/MistriSearch";
 import LinkButton from "@/components/ui/LinkButton";
+import { MISTRI_HERO_IMAGE } from "@/lib/mistriOptions";
 import { fetchMistris, fetchWorkTypes, mistriQuery } from "@/lib/publicMistri";
-
-const HERO_IMAGE = "/images/workers/Green%20Workforce%20Marketplace%20Banner.png";
 
 const headingOf = (params, workTypes) => {
   const work = workTypes.find(({ _id }) => _id === params.work)?.name;
@@ -43,7 +43,7 @@ export default async function FindMistriPage({ searchParams }) {
       {/* ছবি আলাদা ঘরে কাটা — এলাকার তালিকা hero র নিচে বেরোতে পারে */}
       <section className="relative isolate bg-sidebar">
         <div className="absolute inset-0 -z-10 overflow-hidden">
-          <Image src={HERO_IMAGE} alt="" fill priority sizes="100vw" className="object-cover object-[78%_center]" />
+          <Image src={MISTRI_HERO_IMAGE} alt="" fill priority sizes="100vw" className="object-cover object-[78%_center]" />
           <div className="absolute inset-0 bg-linear-to-r from-sidebar/95 via-sidebar/75 to-sidebar/20" />
         </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 md:px-6 md:py-16">
@@ -52,9 +52,32 @@ export default async function FindMistriPage({ searchParams }) {
             <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-sidebar-foreground sm:text-4xl">{headingOf(params, workTypes)}</h1>
             <p className="mt-2 text-sm text-sidebar-foreground/90 sm:text-base">কাছের মিস্ত্রির সাথে সরাসরি কল বা WhatsApp — মাঝখানে কোনো টাকা নেই।</p>
           </div>
-          <Suspense>
-            <MistriSearch key={query} workTypes={workTypes} />
-          </Suspense>
+          {/* দুই পথ — কাজ লিখে সাড়া নেওয়া, বা এখনই নিজে খুঁজে ফোন */}
+          <div data-mistri-paths className="grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
+            <Link href="/booking/mistri/new" data-job-path className="flex items-start gap-3 rounded-2xl border border-sidebar-foreground/20 bg-sidebar-foreground/10 p-4 backdrop-blur-md hover:bg-sidebar-foreground/20">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent/20 text-sidebar-accent">
+                <Hand className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-sidebar-foreground">মিস্ত্রি ডাকুন →</span>
+                <span className="block text-sm text-sidebar-foreground/85">কাজটা লিখুন — কাছের মিস্ত্রিরা সাড়া দেবেন, পছন্দের জনকে ফোন করুন।</span>
+              </span>
+            </Link>
+            <a href="#search" className="flex items-start gap-3 rounded-2xl border border-sidebar-accent/50 bg-sidebar-accent/15 p-4 backdrop-blur-md hover:bg-sidebar-accent/25">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent text-sidebar">
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-sidebar-foreground">সরাসরি খুঁজুন</span>
+                <span className="block text-sm text-sidebar-foreground/85">নিজে দেখে বেছে এখনই ফোন করুন।</span>
+              </span>
+            </a>
+          </div>
+          <div id="search" className="scroll-mt-20">
+            <Suspense>
+              <MistriSearch key={query} workTypes={workTypes} />
+            </Suspense>
+          </div>
         </div>
       </section>
 

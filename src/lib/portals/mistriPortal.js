@@ -1,4 +1,4 @@
-import { BarChart3, Images, LayoutDashboard, LifeBuoy, PhoneCall, QrCode, Settings, Star, UserRound, Wrench } from "lucide-react";
+import { BarChart3, Hand, Images, Inbox, LayoutDashboard, LifeBuoy, PhoneCall, QrCode, Settings, Star, UserRound, Wrench } from "lucide-react";
 import { mistriPath, workNames } from "@/lib/mistriOptions";
 import {
   useFlagMistriReviewMutation,
@@ -10,9 +10,11 @@ import {
   useSetMistriBusyMutation,
 } from "@/redux/features/mistri/mistriApi";
 
-// মিস্ত্রির portal — menu, ঠিকানা আর API; সাধারণ portal অংশগুলো এখান থেকে পড়ে
+// মিস্ত্রির portal — menu, ঠিকানা আর API; সাধারণ portal অংশগুলো এখান থেকে পড়ে; কাছের কাজ আগে
 const NAV = [
   { label: "ড্যাশবোর্ড", href: "/mistri", icon: LayoutDashboard, exact: true },
+  { label: "কাছের কাজ", href: "/mistri/jobs", icon: Inbox },
+  { label: "আমার সাড়া", href: "/mistri/responses", icon: Hand },
   { label: "আমার প্রোফাইল", href: "/mistri/profile", icon: UserRound },
   { label: "কাজের ছবি", href: "/mistri/photos", icon: Images },
   { label: "শেয়ার ও QR", href: "/mistri/share", icon: QrCode },
@@ -31,7 +33,7 @@ export const MISTRI_PORTAL = {
   icon: Wrench,
   nav: NAV,
   bottomNav: NAV.slice(0, 4),
-  shortNames: { "/mistri": "হোম", "/mistri/profile": "প্রোফাইল", "/mistri/photos": "ছবি", "/mistri/share": "শেয়ার" },
+  shortNames: { "/mistri": "হোম", "/mistri/jobs": "কাজ", "/mistri/responses": "সাড়া", "/mistri/profile": "প্রোফাইল" },
   titles: { ...Object.fromEntries(NAV.map(({ href, label }) => [href, label])), "/mistri/notifications": "নোটিশ", "/mistri/more": "আরও" },
   publicPath: mistriPath,
   shareText: (profile, link) => `${profile.name} — ${workNames(profile.workTypes)}\n${profile.areaName}\nGrihox এ দেখুন: ${link}`,

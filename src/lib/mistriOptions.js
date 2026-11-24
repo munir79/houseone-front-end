@@ -46,6 +46,9 @@ export const mistriSlug = ({ name, code }) => {
   return words ? `${words}-${code}` : code;
 };
 export const mistriPath = (mistri) => `/find-mistri/${mistriSlug(mistri)}`;
+
+// মিস্ত্রির hero ছবি — খোঁজা আর কাজ পোস্টের পাতায়
+export const MISTRI_HERO_IMAGE = "/images/workers/Green%20Workforce%20Marketplace%20Banner.png";
 export const codeOfSlug = (slug) => (typeof slug === "string" ? slug.split("-").pop() : "");
 
 export const whatsappLink = (phone, text) => `https://wa.me/88${phone}?text=${encodeURIComponent(text)}`;

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
-import { ClipboardList, LogOut, Plus } from "lucide-react";
+import { ClipboardList, Hand, LogOut, Truck } from "lucide-react";
 import { CAN_BOOK } from "@/components/booking/BookingGate";
 import Button from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
@@ -59,7 +59,8 @@ const BookingShell = ({ children }) => {
             <Logo />
           </Link>
           <nav data-booking-nav className="flex items-center gap-1">
-            {link("/booking/new", "শিফটিং বুক করুন", Plus)}
+            {link("/booking/mistri/new", "মিস্ত্রি ডাকুন", Hand)}
+            {link("/booking/new", "শিফটিং বুক করুন", Truck)}
             {token && link("/booking", "আমার বুকিং", ClipboardList)}
             {token && (
               <Button size="sm" variant="ghost" onClick={handleLogout} aria-label="Logout">

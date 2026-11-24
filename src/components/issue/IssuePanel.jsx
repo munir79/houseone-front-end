@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import Link from "next/link";
-import { ChevronRight, MessageSquareWarning, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, Hand, MessageSquareWarning, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import IssueFields, { EMPTY_ISSUE } from "./IssueFields";
 import Badge from "@/components/ui/Badge";
@@ -17,7 +17,7 @@ import SegmentedControl from "@/components/ui/SegmentedControl";
 import Select from "@/components/ui/Select";
 import Skeleton from "@/components/ui/Skeleton";
 import { getErrorMessage } from "@/lib/getErrorMessage";
-import { ISSUE_STATUS, ISSUE_STATUS_OPTIONS, issueTypeLabel } from "@/lib/issueOptions";
+import { ISSUE_STATUS, ISSUE_STATUS_OPTIONS, issueTypeLabel, mistriLinkOf } from "@/lib/issueOptions";
 import { formatDate } from "@/lib/tenancyOptions";
 import { useGetUploadSignatureMutation } from "@/redux/features/location/locationApi";
 import { useCreateIssueMutation, useDeleteIssueMutation, useGetIssuePhotosMutation, useGetIssuesQuery, useUpdateIssueMutation } from "@/redux/features/issue/issueApi";
@@ -129,6 +129,20 @@ const IssueDetailsModal = ({ issue, onClose }) => {
                 </a>
               ))}
             </div>
+          )}
+
+          {/* কাছের মিস্ত্রিকে খবর — কাজ আর বর্ণনা আগে থেকে ভরা */}
+          {issue.status !== "Done" && (
+            <Link href={mistriLinkOf(issue)} data-issue-mistri className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary-soft p-3 hover:border-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-primary">
+                <Hand className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-primary">মিস্ত্রি ডাকুন</span>
+                <span className="block text-xs text-muted">কাছের মিস্ত্রিরা সাড়া দেবেন — পছন্দের জনকে ফোন করুন</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            </Link>
           )}
 
           <div className="grid gap-4 sm:grid-cols-[180px_1fr]">

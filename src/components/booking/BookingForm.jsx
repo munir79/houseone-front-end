@@ -52,7 +52,7 @@ const prefillFromLink = (draft) => {
 };
 
 // বড় বোতামের বাছাই — একটা চাপলে বাছা
-const Choice = ({ options, value, onChange, name, columns = "grid-cols-2 sm:grid-cols-3" }) => (
+export const Choice = ({ options, value, onChange, name, columns = "grid-cols-2 sm:grid-cols-3" }) => (
   <div role="radiogroup" className={cn("grid gap-2", columns)}>
     {options.map((option) => (
       <button key={option.value} type="button" role="radio" aria-checked={value === option.value} data-choice={`${name}-${option.value}`} onClick={() => onChange(option.value)} className={cn("flex min-h-12 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-colors", value === option.value ? "border-primary bg-primary-soft ring-1 ring-primary" : "border-border bg-surface hover:border-primary")}>

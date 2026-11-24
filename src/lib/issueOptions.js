@@ -14,3 +14,8 @@ export const ISSUE_STATUS = {
 export const ISSUE_STATUS_OPTIONS = Object.entries(ISSUE_STATUS).map(([value, { label }]) => ({ value, label }));
 
 export const issueTypeLabel = (type) => ISSUE_TYPES.find(({ value }) => value === type)?.label;
+
+// অভিযোগ থেকে মিস্ত্রি ডাকা — কোন ধরনের অভিযোগে কোন মিস্ত্রি (শুরুর তালিকার ইংরেজি নাম)
+const WORK_OF_CATEGORY = { পানি: "Plumber", বিদ্যুৎ: "Electrician", গ্যাস: "Gas", লিফট: "Lift" };
+export const mistriLinkOf = (issue) =>
+  `/booking/mistri/new?${new URLSearchParams({ ...(WORK_OF_CATEGORY[issue.category] ? { work: WORK_OF_CATEGORY[issue.category] } : {}), desc: issue.description.slice(0, 600), issue: issue._id })}`;

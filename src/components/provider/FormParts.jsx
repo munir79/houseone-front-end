@@ -17,7 +17,8 @@ export const Panel = ({ title, hint, children }) => (
 // উপরে ধাপের চিহ্ন — ①──②
 // ৩টার বেশি ধাপ — ফোনে চলতি ধাপের নাম চিহ্নের নিচে আলাদা লাইনে, নইলে কেটে যায়
 export const Stepper = ({ steps, step }) => {
-  const isLong = steps.length > 3;
+  // ৩টা বা বেশি ধাপে ফোনে নাম কেটে যায় — নিচে আলাদা লাইনে
+  const isLong = steps.length > 2;
   return (
   <div className="flex flex-col gap-2">
   <ol data-stepper className="flex items-center gap-3" aria-label="ধাপ">
