@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Panel } from "@/components/provider/FormParts";
 import RequestSummary from "@/components/vehicle/RequestSummary";
+import VendorBookingActions from "@/components/vehicle/VendorBookingActions";
 import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import Input from "@/components/ui/Input";
@@ -138,6 +139,14 @@ const VehicleRequestPage = ({ params }) => {
       <Panel title={isChosen ? "আপনাকে বাছা হয়েছে" : "কাজের বিবরণ"} hint={isOpen ? `${toBanglaNumber(request.bidCount)}/১০টা দাম এসেছে` : undefined}>
         <div data-request-detail>
           <RequestSummary request={request} showAddress={isChosen} />
+          {request.customerTrust && (
+            <p data-customer-trust className="mt-2 text-xs text-muted">
+              গ্রাহক: {toBanglaNumber(request.customerTrust.bookings)}টা বুকিং
+              {request.customerTrust.lastMinute ? ` · ${toBanglaNumber(request.customerTrust.lastMinute)}টা শেষ মুহূর্তে বাতিল` : ""}
+              {request.customerTrust.noShows ? ` · ${toBanglaNumber(request.customerTrust.noShows)} বার পাওয়া যায়নি` : ""}
+              {!request.customerTrust.lastMinute && !request.customerTrust.noShows && request.customerTrust.bookings ? " · সব ঠিক" : ""}
+            </p>
+          )}
         </div>
         {request.photos.length > 0 && (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -150,6 +159,7 @@ const VehicleRequestPage = ({ params }) => {
           </div>
         )}
       </Panel>
+      {isChosen && <VendorBookingActions request={request} />}
       <AnswerBox request={request} />
       {isOpen && !isChosen ? (
         <Panel title={myBid?.status === "active" ? `আপনার দাম: ${formatMoney(myBid.price)}` : "আপনার দাম দিন"}>

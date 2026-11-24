@@ -18,6 +18,7 @@ import { whatsappLink } from "@/lib/mistriOptions";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 import { useAskBidQuestionMutation, useCancelBookingMutation, useChooseBidMutation, useGetMyBookingQuery } from "@/redux/features/booking/bookingApi";
 import { useSocketEvent } from "@/socket/useSocketEvent";
+import BookingActions from "@/components/booking/BookingActions";
 
 const includesOf = (bid) => [bid.includesLoad && "তোলা", bid.includesUnload && "নামানো", bid.includesPacking && "প্যাকিং"].filter(Boolean);
 
@@ -106,6 +107,7 @@ const BidCard = ({ code, bid, canChoose, onChoose }) => {
               WhatsApp
             </a>
           </div>
+          <p className="text-xs text-success-foreground/80">Grihox টাকা নেয় না — গাড়িওয়ালাকে সরাসরি দিন। অগ্রিম দিলে রসিদ বা bKash-এর প্রমাণ রাখুন।</p>
         </div>
       ) : (
         canChoose && (
@@ -138,7 +140,8 @@ const BookingDetailPage = ({ params }) => {
 
   const status = BOOKING_STATUS[request.status] ?? BOOKING_STATUS.open;
   const canChoose = request.status === "open";
-  const shownBids = request.status === "booked" ? request.bids.filter(({ status: bidStatus }) => bidStatus === "chosen") : request.bids.filter(({ status: bidStatus }) => bidStatus === "active");
+  const isBooked = ["booked", "done"].includes(request.status);
+  const shownBids = isBooked ? request.bids.filter(({ status: bidStatus }) => bidStatus === "chosen") : request.bids.filter(({ status: bidStatus }) => bidStatus === "active");
 
   const handleChoose = async () => {
     try {
@@ -186,7 +189,7 @@ const BookingDetailPage = ({ params }) => {
 
       {request.status === "open" && (
         <p className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
-          {request.bids.length ? `${toBanglaNumber(request.bids.length)}টা দাম এসেছে — কম দাম আগে। রেটিং দেখে একজনকে বাছুন।` : "কাছের গাড়িওয়ালারা খবর পেয়েছেন — দাম এলে এখানে দেখাবে, ইমেইলেও জানাব।"}
+          {shownBids.length ? `${toBanglaNumber(shownBids.length)}টা দাম এসেছে — কম দাম আগে। রেটিং দেখে একজনকে বাছুন।` : "কাছের গাড়িওয়ালারা খবর পেয়েছেন — দাম এলে এখানে দেখাবে, ইমেইলেও জানাব।"}
         </p>
       )}
 
@@ -195,6 +198,8 @@ const BookingDetailPage = ({ params }) => {
           <BidCard key={bid._id} code={code} bid={bid} canChoose={canChoose} onChoose={setPicked} />
         ))}
       </div>
+
+      {isBooked && <BookingActions request={request} />}
 
       {request.status === "open" && (
         <Button variant="ghost" className="w-fit text-danger" onClick={() => setIsCancelOpen(true)}>

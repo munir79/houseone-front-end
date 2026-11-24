@@ -46,4 +46,15 @@ export const bookingDays = () => {
   return Array.from({ length: 30 }, (_, index) => new Date(today.getTime() + (index + 1) * 86400000).toISOString().slice(0, 10));
 };
 
+// কাজ শুরুর সময় — স্লটের শুরু (বাংলাদেশ); backend এর booking.after.js এর সাথে মেলে
+const SLOT_HOUR = { morning: 8, noon: 12, afternoon: 15 };
+export const jobStartOf = ({ day, slot }) => new Date(`${day}T${String(SLOT_HOUR[slot] ?? 8).padStart(2, "0")}:00:00+06:00`).getTime();
+export const dayStartOf = (day) => new Date(`${day}T00:00:00+06:00`).getTime();
+export const HOUR_MS = 60 * 60 * 1000;
+// কাজের দিন থেকে ২ দিন পর্যন্ত "আসেনি" জানানো যায়
+export const inNoShowWindow = (day, now = Date.now()) => now >= dayStartOf(day) && now <= dayStartOf(day) + 3 * 24 * HOUR_MS;
+
+export const CUSTOMER_CANCEL_REASONS = { date: "তারিখ বদলেছে", other_vehicle: "অন্য গাড়ি পেয়েছি", called_off: "বাসা বদল বাতিল", price: "দাম বেশি মনে হচ্ছে", other: "অন্য কারণ" };
+export const VENDOR_CANCEL_REASONS = { breakdown: "গাড়ি নষ্ট", no_driver: "চালক নেই", wrong_price: "ভুল দাম দিয়েছিলাম", sick: "অসুস্থ", other: "অন্য কারণ" };
+
 export const floorText = ({ floor, hasLift }) => `${floor === 0 ? "নিচতলা" : `${toBanglaNumber(floor)} তলা`}${hasLift ? " · লিফট আছে" : floor > 0 ? " · লিফট নেই" : ""}`;

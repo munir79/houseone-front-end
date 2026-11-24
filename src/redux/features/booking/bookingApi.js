@@ -15,7 +15,13 @@ export const bookingApi = apiSlice.injectEndpoints({
     askBidQuestion: builder.mutation({ query: ({ code, bidId, text }) => ({ url: `${BOOKING}/${code}/bids/${bidId}/question`, method: "POST", body: { text } }), invalidatesTags: (result, error, { code }) => [{ type: "Booking", id: code }] }),
     chooseBid: builder.mutation({ query: ({ code, bidId }) => ({ url: `${BOOKING}/${code}/bids/${bidId}/choose`, method: "POST" }), invalidatesTags: ["Booking"] }),
     cancelBooking: builder.mutation({ query: (code) => ({ url: `${BOOKING}/${code}/cancel`, method: "POST" }), invalidatesTags: ["Booking"] }),
+    // পাকা হওয়ার পরে
+    changeMind: builder.mutation({ query: (code) => ({ url: `${BOOKING}/${code}/change-mind`, method: "POST" }), invalidatesTags: ["Booking"] }),
+    cancelBooked: builder.mutation({ query: ({ code, ...body }) => ({ url: `${BOOKING}/${code}/cancel-booking`, method: "POST", body }), invalidatesTags: ["Booking"] }),
+    askDateChange: builder.mutation({ query: ({ code, ...body }) => ({ url: `${BOOKING}/${code}/date-change`, method: "POST", body }), invalidatesTags: ["Booking"] }),
+    reportVendorNoShow: builder.mutation({ query: (code) => ({ url: `${BOOKING}/${code}/no-show`, method: "POST" }), invalidatesTags: ["Booking"] }),
+    rateBooking: builder.mutation({ query: ({ code, ...body }) => ({ url: `${BOOKING}/${code}/rate`, method: "POST", body }), invalidatesTags: ["Booking"] }),
   }),
 });
 
-export const { useRequestEmailCodeMutation, useVerifyEmailCodeMutation, useGetMyBookingsQuery, useGetMyBookingQuery, useCreateBookingMutation, useAskBidQuestionMutation, useChooseBidMutation, useCancelBookingMutation } = bookingApi;
+export const { useRequestEmailCodeMutation, useVerifyEmailCodeMutation, useGetMyBookingsQuery, useGetMyBookingQuery, useCreateBookingMutation, useAskBidQuestionMutation, useChooseBidMutation, useCancelBookingMutation, useChangeMindMutation, useCancelBookedMutation, useAskDateChangeMutation, useReportVendorNoShowMutation, useRateBookingMutation } = bookingApi;

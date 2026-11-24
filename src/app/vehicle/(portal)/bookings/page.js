@@ -2,6 +2,7 @@
 
 import { CalendarCheck } from "lucide-react";
 import { toast } from "sonner";
+import Link from "next/link";
 import RequestSummary from "@/components/vehicle/RequestSummary";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
@@ -46,6 +47,10 @@ const VehicleBookingsPage = () => {
                 <span className="text-lg font-bold">{formatMoney(bid.price)}</span>
               </div>
               <RequestSummary request={bid.request} showAddress />
+              {bid.request.dateChange && <p className="rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning-foreground">গ্রাহক তারিখ বদলাতে চান — উত্তর দিন</p>}
+              <Link href={`/vehicle/requests/${bid.request.code}`} data-booking-open={bid.request.code} className="w-fit text-sm font-semibold text-primary hover:underline">
+                বিস্তারিত, বাতিল বা কাজ শেষ →
+              </Link>
               {profile?.kind === "company" && (
                 <Select
                   id={`assign-${bid._id}`}
