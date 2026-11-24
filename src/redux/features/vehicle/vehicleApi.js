@@ -14,6 +14,14 @@ export const vehicleApi = apiSlice.injectEndpoints({
     getVehicleStats: builder.query({ query: () => `${VEHICLE}/me/stats`, providesTags: ["Vehicle"] }),
     getMyVehicleReviews: builder.query({ query: (cursor) => ({ url: `${VEHICLE}/me/reviews`, params: cursor ? { cursor } : {} }), providesTags: ["Vehicle"] }),
     replyVehicleReview: builder.mutation({ query: ({ id, text }) => ({ url: `${VEHICLE}/me/reviews/${id}/reply`, method: "POST", body: { text } }), invalidatesTags: ["Vehicle"] }),
+    // বুকিং আর বিড
+    getVehicleRequests: builder.query({ query: () => `${VEHICLE}/requests`, providesTags: ["Booking"] }),
+    getVehicleRequest: builder.query({ query: (code) => `${VEHICLE}/requests/${code}`, providesTags: (result, error, code) => [{ type: "Booking", id: code }] }),
+    placeBid: builder.mutation({ query: ({ code, ...body }) => ({ url: `${VEHICLE}/requests/${code}/bid`, method: "POST", body }), invalidatesTags: ["Booking"] }),
+    withdrawBid: builder.mutation({ query: (code) => ({ url: `${VEHICLE}/requests/${code}/withdraw`, method: "POST" }), invalidatesTags: ["Booking"] }),
+    answerBidQuestion: builder.mutation({ query: ({ code, text }) => ({ url: `${VEHICLE}/requests/${code}/answer`, method: "POST", body: { text } }), invalidatesTags: ["Booking"] }),
+    assignBookingVehicle: builder.mutation({ query: ({ code, vehicleId }) => ({ url: `${VEHICLE}/requests/${code}/assign`, method: "POST", body: { vehicleId } }), invalidatesTags: ["Booking"] }),
+    getMyVehicleBids: builder.query({ query: (status) => ({ url: `${VEHICLE}/bids`, params: status ? { status } : {} }), providesTags: ["Booking"] }),
     flagVehicleReview: builder.mutation({ query: ({ id, note }) => ({ url: `${VEHICLE}/me/reviews/${id}/flag`, method: "POST", body: { note } }), invalidatesTags: ["Vehicle"] }),
   }),
 });
@@ -27,4 +35,11 @@ export const {
   useLazyGetMyVehicleReviewsQuery,
   useReplyVehicleReviewMutation,
   useFlagVehicleReviewMutation,
+  useGetVehicleRequestsQuery,
+  useGetVehicleRequestQuery,
+  usePlaceBidMutation,
+  useWithdrawBidMutation,
+  useAnswerBidQuestionMutation,
+  useAssignBookingVehicleMutation,
+  useGetMyVehicleBidsQuery,
 } = vehicleApi;

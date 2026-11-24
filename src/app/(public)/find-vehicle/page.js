@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { Gavel, PackageCheck, Search, ShieldCheck, Tags, Truck } from "lucide-react";
 import LastPlaceRedirect from "@/components/provider/LastPlaceRedirect";
 import ProviderResults from "@/components/provider/ProviderResults";
@@ -26,7 +27,7 @@ export async function generateMetadata({ searchParams }) {
 
 const TRUST = [
   { icon: ShieldCheck, title: "যাচাই করা গাড়িওয়ালা", text: "রেটিং, শেষ করা কাজ আর গ্রাহকের মতামত দেখে বাছুন" },
-  { icon: Tags, title: "একাধিক দাম দেখুন", text: "শিগগির: একবার লিখুন, কয়েকজনের দাম পান" },
+  { icon: Tags, title: "একাধিক দাম দেখুন", text: "একবার লিখুন, কয়েকজনের দাম পান — একে অপরের দাম কেউ দেখেন না" },
   { icon: PackageCheck, title: "প্যাকিং ও লোক", text: "মাল তোলা-নামানো আর প্যাকিংয়ের সেবাসহ" },
   { icon: Truck, title: "ভ্যান থেকে বড় ট্রাক", text: "ছোট মাল থেকে পুরো বাসা — সব মাপের গাড়ি" },
 ];
@@ -54,18 +55,15 @@ export default async function FindVehiclePage({ searchParams }) {
           </div>
 
           <div data-vehicle-paths className="grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
-            <div className="flex items-start gap-3 rounded-2xl border border-sidebar-foreground/20 bg-sidebar-foreground/10 p-4 backdrop-blur-md">
+            <Link href="/booking/new" data-bid-path className="flex items-start gap-3 rounded-2xl border border-sidebar-foreground/20 bg-sidebar-foreground/10 p-4 backdrop-blur-md hover:bg-sidebar-foreground/20">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent/20 text-sidebar-accent">
                 <Gavel className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="flex flex-wrap items-center gap-2 font-semibold text-sidebar-foreground">
-                  দাম নিন (বিড)
-                  <span className="rounded-full bg-sidebar-foreground/15 px-2 py-0.5 text-xs font-medium">শিগগির</span>
-                </span>
+                <span className="block font-semibold text-sidebar-foreground">দাম নিন (বিড) →</span>
                 <span className="block text-sm text-sidebar-foreground/85">বাসা বা অফিস বদল — একবার লিখুন, কয়েকজনের দাম দেখে সেরাটা বাছুন।</span>
               </span>
-            </div>
+            </Link>
             <a href="#search" className="flex items-start gap-3 rounded-2xl border border-sidebar-accent/50 bg-sidebar-accent/15 p-4 backdrop-blur-md hover:bg-sidebar-accent/25">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent text-sidebar">
                 <Search className="h-5 w-5" aria-hidden="true" />

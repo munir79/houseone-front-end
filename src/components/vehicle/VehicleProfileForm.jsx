@@ -42,6 +42,7 @@ const initialOf = (profile, account) => ({
   offDays: profile?.hours?.offDays ?? [],
   experienceYears: profile?.experienceYears ?? "",
   about: profile?.about ?? "",
+  notifyCap: profile?.notifyCap ?? "mid",
 });
 
 const garagesOf = (profile) =>
@@ -184,6 +185,7 @@ const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
               hours: values.allDay ? { allDay: true, offDays: values.offDays } : { from: values.from || null, to: values.to || null, offDays: values.offDays },
               experienceYears: values.experienceYears === "" ? null : Number(values.experienceYears),
               about: values.about,
+              notifyCap: values.notifyCap,
             }),
       }).unwrap();
       toast.success(isSetup ? "প্রোফাইল চালু হয়েছে — এখন গ্রাহক আপনাকে খুঁজে পাবেন" : "প্রোফাইল সেভ হয়েছে");
@@ -302,6 +304,17 @@ const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
                   </button>
                 ))}
               </div>
+            </Panel>
+            <Panel title="দিনে কতগুলো অনুরোধ চান?" hint="এর বেশি হলে সেদিন আর নোটিশ আসবে না — পালা অন্যের কাছে যায়। রাত ১১টা থেকে সকাল ৭টা কোনো নোটিশ নয়, আর ব্যস্ত দিলেও নয়।">
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="দিনে কতগুলো অনুরোধ">
+                {[["low", "অল্প", "৫টা"], ["mid", "মাঝারি", "১৫টা"], ["high", "বেশি", "৩০টা"]].map(([key, label, hint]) => (
+                  <button key={key} type="button" role="radio" aria-checked={values.notifyCap === key} data-notify-cap={key} onClick={() => set({ notifyCap: key })} className={cn("flex min-h-12 flex-col items-center justify-center rounded-xl border px-2 text-sm font-semibold", values.notifyCap === key ? "border-primary bg-primary-soft ring-1 ring-primary" : "border-border bg-surface hover:border-primary")}>
+                    {label}
+                    <span className="text-xs font-normal text-muted">{hint}</span>
+                  </button>
+                ))}
+              </div>
+              {isCompany && <p className="text-xs text-muted">কোম্পানির জন্য — চালু গাড়ি × ৫টা পর্যন্ত (সর্বোচ্চ ১০০), যেটা বেশি।</p>}
             </Panel>
             <Panel title="অভিজ্ঞতা ও দাম">
               <div className="grid gap-4 sm:grid-cols-2">

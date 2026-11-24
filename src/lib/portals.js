@@ -10,13 +10,14 @@ export const PORTALS = [
 ];
 
 // কোন account কোথায় থাকে — ভুল জায়গায় এলে নিজের portal এ
-export const HOME_OF = { owner: "/dashboard", mistri: "/mistri", vehicle: "/vehicle" };
+export const HOME_OF = { owner: "/dashboard", mistri: "/mistri", vehicle: "/vehicle", customer: "/booking" };
 
 // ভুল portal এ login — কোন account, আর কোথায় login করবেন
 export const WRONG_PORTALS = {
   WRONG_PORTAL_OWNER: { text: "এটা বাড়ি বা মার্কেটের মালিকের account।", link: "/login?as=owner", action: "মূল login পাতায় যান" },
   WRONG_PORTAL_MISTRI: { text: "এটা মিস্ত্রি account।", link: "/mistri/login", action: "মিস্ত্রি portal-এ login করুন" },
   WRONG_PORTAL_VEHICLE: { text: "এটা গাড়িওয়ালার account।", link: "/vehicle/login", action: "গাড়িওয়ালা portal-এ login করুন" },
+  WRONG_PORTAL_CUSTOMER: { text: "এটা গ্রাহকের account — password লাগে না।", link: "/booking/login", action: "ইমেইলে কোড নিয়ে login করুন" },
 };
 
 // public menu — To-Let আর তিন ধরনের খোঁজা, প্রতিটা আলাদা পাতা

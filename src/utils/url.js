@@ -137,6 +137,7 @@ export const MISTRI = API_BASE_URL + 'mistri';
 export const PUBLIC_MISTRIS = API_BASE_URL + 'public/mistri';
 export const PUBLIC_MISTRI = (code) => API_BASE_URL + `public/mistri/${code}`;
 export const VEHICLE = API_BASE_URL + 'vehicle';
+export const BOOKING = API_BASE_URL + 'booking';
 export const PUBLIC_VEHICLES = API_BASE_URL + 'public/vehicle';
 export const PUBLIC_VEHICLE = (code) => API_BASE_URL + `public/vehicle/${code}`;
 
