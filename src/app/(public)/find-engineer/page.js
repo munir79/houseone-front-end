@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, FolderKanban, HardHat, MessageSquareQuote, Search } from "lucide-react";
+import { BadgeCheck, FolderKanban, HardHat, MessageSquareQuote, PenLine, Search } from "lucide-react";
 import ProviderResults from "@/components/provider/ProviderResults";
 import LinkButton from "@/components/ui/LinkButton";
 import { cn } from "@/lib/cn";
@@ -48,8 +48,30 @@ export default async function FindEngineerPage({ searchParams }) {
             <p className="mt-2 text-sm text-sidebar-foreground/90 sm:text-base">ডেভেলপার, ঠিকাদার, আর্কিটেক্ট, ইঞ্জিনিয়ার আর Interior — শেষ করা প্রকল্প আর গ্রাহকের মতামত দেখে সরাসরি ফোন করুন।</p>
           </div>
 
+          {/* দুই পথ — প্রকল্প লিখে সাড়া নেওয়া, বা নিজে খুঁজে ফোন */}
+          <div data-engineer-paths className="grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
+            <Link href="/booking/build/new" data-build-path className="flex items-start gap-3 rounded-2xl border border-sidebar-foreground/20 bg-sidebar-foreground/10 p-4 backdrop-blur-md hover:bg-sidebar-foreground/20">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent/20 text-sidebar-accent">
+                <PenLine className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-sidebar-foreground">প্রকল্প পোস্ট করুন →</span>
+                <span className="block text-sm text-sidebar-foreground/85">কী বানাবেন লিখুন — মিলে যাওয়া মানুষেরা আগের কাজ দেখিয়ে সাড়া দেবেন।</span>
+              </span>
+            </Link>
+            <a href="#find" className="flex items-start gap-3 rounded-2xl border border-sidebar-accent/50 bg-sidebar-accent/15 p-4 backdrop-blur-md hover:bg-sidebar-accent/25">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent text-sidebar">
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-sidebar-foreground">সরাসরি খুঁজুন</span>
+                <span className="block text-sm text-sidebar-foreground/85">প্রকল্প আর মতামত দেখে নিজে ফোন করুন।</span>
+              </span>
+            </a>
+          </div>
+
           {/* JS ছাড়াই চলে — বাছাই করে খুঁজুন চাপলে link বদলায় */}
-          <form data-engineer-search action="/find-engineer" className="grid gap-3 rounded-2xl border border-sidebar-foreground/20 bg-sidebar-foreground/10 p-3 backdrop-blur-md sm:grid-cols-[1fr_1fr_auto] sm:p-4">
+          <form id="find" data-engineer-search action="/find-engineer" className="grid scroll-mt-20 gap-3 rounded-2xl border border-sidebar-foreground/20 bg-sidebar-foreground/10 p-3 backdrop-blur-md sm:grid-cols-[1fr_1fr_auto] sm:p-4">
             <label className="flex flex-col gap-1.5 text-sm font-medium text-sidebar-foreground">
               কী কাজ
               <select name="type" defaultValue={params.type ?? ""} className="min-h-11 rounded-xl border border-border bg-surface px-3 text-foreground">

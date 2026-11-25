@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, ClipboardList, Hand, Truck } from "lucide-react";
+import { ChevronRight, ClipboardList, Hand, HardHat, Truck } from "lucide-react";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
 import LinkButton from "@/components/ui/LinkButton";
 import PageHeader from "@/components/ui/PageHeader";
 import Skeleton from "@/components/ui/Skeleton";
+import { BUILD_STATUS, buildPath } from "@/lib/buildOptions";
 import { BOOKING_KINDS, BOOKING_SLOTS, BOOKING_STATUS, dayText, labelOf } from "@/lib/bookingOptions";
 import { cn } from "@/lib/cn";
 import { JOB_STATUS, jobPath, whenText } from "@/lib/jobOptions";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 import { useGetMyBookingsQuery } from "@/redux/features/booking/bookingApi";
+import { useGetMyBuildPostsQuery } from "@/redux/features/build/buildApi";
 import { useGetMyJobPostsQuery } from "@/redux/features/job/jobApi";
 
 const Row = ({ href, title, sub, status, extra, ...props }) => (
@@ -34,8 +36,10 @@ const Row = ({ href, title, sub, status, extra, ...props }) => (
 const MyBookingsPage = () => {
   const { data, isLoading } = useGetMyBookingsQuery(undefined, { refetchOnMountOrArgChange: 30 });
   const { data: jobData, isLoading: isJobsLoading } = useGetMyJobPostsQuery(undefined, { refetchOnMountOrArgChange: 30 });
+  const { data: buildData, isLoading: isBuildsLoading } = useGetMyBuildPostsQuery(undefined, { refetchOnMountOrArgChange: 30 });
   const rows = data?.data ?? [];
   const jobs = jobData?.data ?? [];
+  const builds = buildData?.data ?? [];
 
   return (
     <>
@@ -43,6 +47,10 @@ const MyBookingsPage = () => {
         title="আমার বুকিং"
         action={
           <div className="flex flex-wrap gap-2">
+            <LinkButton href="/booking/build/new" variant="outline">
+              <HardHat className="h-4 w-4" aria-hidden="true" />
+              নির্মাণ প্রকল্প
+            </LinkButton>
             <LinkButton href="/booking/mistri/new" variant="outline">
               <Hand className="h-4 w-4" aria-hidden="true" />
               মিস্ত্রি ডাকুন
@@ -54,10 +62,10 @@ const MyBookingsPage = () => {
           </div>
         }
       />
-      {isLoading || isJobsLoading ? (
+      {isLoading || isJobsLoading || isBuildsLoading ? (
         <Skeleton className="h-40 w-full" />
-      ) : rows.length === 0 && jobs.length === 0 ? (
-        <EmptyState icon={ClipboardList} title="এখনো কিছু নেই" description="মিস্ত্রি ডাকুন বা শিফটিং বুক করুন — কাছের মিস্ত্রি বা গাড়িওয়ালারা সাড়া দেবেন।" />
+      ) : rows.length === 0 && jobs.length === 0 && builds.length === 0 ? (
+        <EmptyState icon={ClipboardList} title="এখনো কিছু নেই" description="মিস্ত্রি ডাকুন, শিফটিং বুক করুন বা নির্মাণ প্রকল্প পোস্ট করুন — মিলে যাওয়া মানুষেরা সাড়া দেবেন।" />
       ) : (
         <>
           {jobs.length > 0 && (
@@ -74,6 +82,26 @@ const MyBookingsPage = () => {
                       sub={whenText(job)}
                       status={JOB_STATUS[job.status] ?? JOB_STATUS.open}
                       extra={job.status === "open" ? `${toBanglaNumber(job.responseCount)} জন সাড়া` : null}
+                    />
+                  ))}
+                </ul>
+              </Card>
+            </section>
+          )}
+          {builds.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <h2 className="text-sm font-semibold text-muted">নির্মাণ প্রকল্প</h2>
+              <Card flush className="overflow-hidden">
+                <ul data-build-list className="divide-y divide-border">
+                  {builds.map((build) => (
+                    <Row
+                      key={build.code}
+                      href={buildPath(build.code)}
+                      data-build-row={build.code}
+                      title={`${build.needName} · ${build.areaName}`}
+                      sub={`${build.district}${build.floors ? ` · ${toBanglaNumber(build.floors)} তলা` : ""}`}
+                      status={BUILD_STATUS[build.status] ?? BUILD_STATUS.open}
+                      extra={build.status === "open" ? `${toBanglaNumber(build.responseCount)} জন আগ্রহী` : null}
                     />
                   ))}
                 </ul>
