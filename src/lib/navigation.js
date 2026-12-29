@@ -1,4 +1,4 @@
-import { ArrowLeft, BarChart3, BookOpen, Briefcase, ClipboardList, DoorOpen, Handshake, History, Home, KeyRound, Landmark, LayoutDashboard, Megaphone, Receipt, Settings, Store, UserCheck, Users, Wallet } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpen, Briefcase, ClipboardList, DoorOpen, Handshake, History, Home, KeyRound, Landmark, LayoutDashboard, Megaphone, Receipt, Settings, Store, UserCheck, Users, Wallet, BadgeDollarSign, ShoppingBag, Tag } from "lucide-react";
 
 // একটা সম্পদের ভেতরের পাতা — /properties/id/billing
 export const propertyPath = (id, section = "") => `/properties/${id}${section ? `/${section}` : ""}`;
@@ -57,13 +57,25 @@ export const homeOf = (world) => (world === "market" ? MARKET_HOME : world === "
 export const DASHBOARD_ITEM = { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true };
 export const dashboardItem = (world = "house") => ({ ...DASHBOARD_ITEM, href: homeOf(world) });
 
+// কেনা-বেচা — বাড়ি আর মার্কেট দুই দিকেই (জমি, ফ্ল্যাট, বাড়ি, দোকান)
+export const BUY_SELL_ITEM = {
+  label: "Buy & Sell",
+  href: "/my-sales",
+  icon: BadgeDollarSign,
+  children: [
+    { label: "Sell", href: "/my-sales", icon: Tag, exact: true },
+    { label: "Buy", href: "/my-sales/buy", icon: ShoppingBag, exact: true },
+  ],
+};
+
 // বাইরে, কোনো সম্পদ বাছা নেই — শুধু সব সম্পদের চিত্র আর তালিকা
 export const outsideNav = ({ world = "house", hasShared = false, hasGranted = false } = {}) => {
   if (world === "samity") return [{ label: "আমার সমিতি", href: SAMITY_HOME, icon: Landmark, exact: true }];
-  if (world === "market") return [dashboardItem("market"), { label: "আমার মার্কেট", href: "/markets", icon: Store }];
+  if (world === "market") return [dashboardItem("market"), { label: "আমার মার্কেট", href: "/markets", icon: Store }, BUY_SELL_ITEM];
   return [
     DASHBOARD_ITEM,
     { label: "আমার সম্পদ", href: "/properties", icon: Home },
+    BUY_SELL_ITEM,
     ...(hasShared ? [{ label: "অংশীদারি সম্পদ", href: "/shared", icon: Handshake }] : []),
     ...(hasGranted ? [{ label: "আমাকে দেওয়া সম্পদ", href: "/granted", icon: UserCheck }] : []),
   ];
@@ -79,6 +91,8 @@ export const propertyNav = (id, { kind, isShared = false, isMain = false, myAcce
   { label: "খরচ", href: propertyPath(id, "expenses"), icon: Receipt },
   { label: "রিপোর্ট", href: propertyPath(id, "reports"), icon: BarChart3 },
   { label: "To-Let", href: propertyPath(id, "listings"), icon: Megaphone },
+  // কেনা-বেচা — To-Let এর নিচে; পরিবারের অ্যাক্সেসে নয়
+  ...(myAccess ? [] : [BUY_SELL_ITEM]),
   ...(isShared ? [{ label: "অংশীদারি", href: propertyPath(id, "sharing"), icon: Handshake }] : []),
   ...(!isShared && isMain ? [{ label: "অ্যাক্সেস", href: propertyPath(id, "access"), icon: KeyRound }] : []),
   ...(hasMembers ? [{ label: "Activity", href: propertyPath(id, "activity"), icon: History }] : []),
@@ -102,6 +116,10 @@ export const samityNav = (id) => [
 // সব সম্পদের পাতা — menu তে নেই, link বা notification থেকে আসে
 export const GLOBAL_PAGES = {
   "/billing": "Billing",
+  "/plan": "My Plan",
+  "/support": "Help & Support",
+  "/my-sales": "Buy & Sell",
+  "/my-sales/buy": "Buy & Sell",
   "/receipts": "Receipts",
   "/expenses": "Expenses",
   "/reports": "সব সম্পদের রিপোর্ট",

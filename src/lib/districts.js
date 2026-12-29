@@ -67,6 +67,8 @@ export const DISTRICTS = [
 ];
 
 export const DISTRICT_OPTIONS = DISTRICTS.map(({ en, bn }) => ({ value: en, label: `${en} · ${bn}` }));
+// ইঞ্জিনিয়ারের portal (English) — শুধু English নাম
+export const DISTRICT_OPTIONS_EN = DISTRICTS.map(({ en }) => ({ value: en, label: en }));
 
 const BANGLA = new Map(DISTRICTS.map(({ en, bn }) => [en, bn]));
 

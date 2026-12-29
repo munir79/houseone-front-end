@@ -11,6 +11,7 @@ import UnitFormModal from "./UnitFormModal";
 import GenerateBillsModal from "@/components/bill/GenerateBillsModal";
 import SendBillButton from "@/components/bill/SendBillButton";
 import PayModal from "@/components/payment/PayModal";
+import OutsidePlanBadge from "@/components/billing/OutsidePlanBadge";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -20,6 +21,7 @@ import SegmentedControl from "@/components/ui/SegmentedControl";
 import Select from "@/components/ui/Select";
 import Skeleton from "@/components/ui/Skeleton";
 import { formatMoney } from "@/lib/formatMoney";
+import { useOutsidePlan } from "@/hooks/useOutsidePlan";
 import { billStatus, currentMonth } from "@/lib/billOptions";
 import { OCCUPANT_TYPE_OPTIONS } from "@/lib/tenancyOptions";
 import { businessTypeLabel } from "@/lib/marketOptions";
@@ -93,7 +95,7 @@ const tenantTypeLabel = ({ tenancy, preferredTenant, type }, isMarket = false) =
 };
 
 // পুরো সারি ইউনিটের Link, শুধু কাজের Badge আলাদা Link — সরাসরি ফর্ম বা ভাড়াটিয়ার পেজে যায়
-const UnitRow = ({ propertyId, unit, bill, onCreateBill, onPay, isMarket = false }) => {
+const UnitRow = ({ propertyId, unit, bill, onCreateBill, onPay, isMarket = false, isOutside = false }) => {
   const activity = unitActivity(unit);
   const typeLabel = tenantTypeLabel(unit, isMarket);
   // মার্কেটে দোকানের নাম — ভাড়া হলে ব্যবসার নাম, যাতে নম্বর দেখে খুঁজতে না হয়
@@ -142,6 +144,7 @@ const UnitRow = ({ propertyId, unit, bill, onCreateBill, onPay, isMarket = false
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 xl:flex-row xl:flex-wrap xl:items-center xl:justify-start">
           <Badge variant={unit.status === "Vacant" ? "warning" : "success"}>{statusLabel}</Badge>
+          {isOutside && <OutsidePlanBadge />}
           {unit.tenancy && (
             <span className="xl:hidden">
               <ThisMonth unit={unit} bill={bill} onCreateBill={onCreateBill} onPay={onPay} />
@@ -161,6 +164,7 @@ const UnitRow = ({ propertyId, unit, bill, onCreateBill, onPay, isMarket = false
 
 // initialFilter — বাড়ির ⋮ মেনুর Needs Action বা এই মাসের পরামর্শ থেকে এলে
 const UnitList = ({ property, initialFilter = "All" }) => {
+  const { isUnitOutside } = useOutsidePlan();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isQuickOpen, setIsQuickOpen] = useState(false);
   const [isShopsOpen, setIsShopsOpen] = useState(false);
@@ -354,6 +358,7 @@ const UnitList = ({ property, initialFilter = "All" }) => {
                 propertyId={property._id}
                 unit={unit}
                 isMarket={isMarket}
+                isOutside={isUnitOutside(unit._id, property._id)}
                 bill={unit.tenancy && billByTenancy.get(unit.tenancy._id)}
                 onCreateBill={() => setBillingTenancy(unit.tenancy._id)}
                 onPay={() => setPayingId(billByTenancy.get(unit.tenancy._id)?._id)}

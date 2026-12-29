@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, Building2, CheckCircle2, MessageCircle, MessageSquare, Phone, Star, Truck } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, CheckCircle2, Clock3, ExternalLink, MapPin, MessageCircle, MessageSquare, Phone, Scale, Star, TriangleAlert, Truck, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { MistriAvatar } from "@/components/mistri/MistriCard";
 import Button from "@/components/ui/Button";
@@ -16,12 +16,23 @@ import { formatMoney } from "@/lib/formatMoney";
 import { getErrorMessage } from "@/lib/getErrorMessage";
 import { whatsappLink } from "@/lib/mistriOptions";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
-import { useAskBidQuestionMutation, useCancelBookingMutation, useChooseBidMutation, useGetMyBookingQuery } from "@/redux/features/booking/bookingApi";
+import { vehiclePath } from "@/lib/vehicleOptions";
+import { useAskBidQuestionMutation, useCancelBookingMutation, useChooseBidMutation, useGetMyBookingQuery, useOpenBookingToAllMutation } from "@/redux/features/booking/bookingApi";
 import { useSocketEvent } from "@/socket/useSocketEvent";
+import BidCompare from "@/components/booking/BidCompare";
 import BookingActions from "@/components/booking/BookingActions";
 import MistriSuggest from "@/components/booking/MistriSuggest";
 
 const includesOf = (bid) => [bid.includesLoad && "তোলা", bid.includesUnload && "নামানো", bid.includesPacking && "প্যাকিং"].filter(Boolean);
+
+const MAX_BIDS = 10;
+// বিড বন্ধের সময় — "২৯ ডিসে, রাত ১০টা"
+const closeText = (closesAt) => {
+  const local = new Date(new Date(closesAt).getTime() + 6 * 3600000);
+  const hour = local.getUTCHours();
+  const part = hour < 12 ? "সকাল" : hour < 17 ? "দুপুর" : hour < 19 ? "বিকেল" : "রাত";
+  return `${dayText(local.toISOString().slice(0, 10))}, ${part} ${toBanglaNumber(hour % 12 || 12)}টা`;
+};
 
 // একটা প্রশ্ন — বাছার আগে, প্রতি বিডে একবার
 const AskQuestion = ({ code, bid }) => {
@@ -55,7 +66,35 @@ const AskQuestion = ({ code, bid }) => {
   );
 };
 
-// একটা দাম — গাড়িওয়ালার পরিচয়, দাম, কী কী আছে; বাছা হলে নম্বর
+// কেন ভালো মিল — দ্রুত দাম, কাগজ যাচাই, চাওয়া গাড়িই (engineer এর সাড়ার চিহ্নের মতো)
+const BidTags = ({ bid }) => {
+  const { tags = {}, vendor } = bid;
+  if (!tags.fast && !tags.exactVehicle && !vendor.isVerified) return null;
+  return (
+    <p data-bid-tags className="flex flex-wrap gap-1.5">
+      {tags.fast && (
+        <span data-bid-tag="fast" className="inline-flex items-center gap-1 rounded-md bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-foreground">
+          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+          দ্রুত দাম দিয়েছেন
+        </span>
+      )}
+      {vendor.isVerified && (
+        <span data-bid-tag="verified" className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2 py-0.5 text-xs font-semibold text-success-foreground">
+          <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          কাগজ যাচাই করা
+        </span>
+      )}
+      {tags.exactVehicle && (
+        <span data-bid-tag="vehicle" className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+          <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+          চাওয়া গাড়িই দিচ্ছেন
+        </span>
+      )}
+    </p>
+  );
+};
+
+// একটা দাম — গাড়িওয়ালার পরিচয়, দাম, কেন এই দাম; বাছা হলে নম্বর
 const BidCard = ({ code, bid, canChoose, onChoose }) => {
   const vendor = bid.vendor;
   const isChosen = bid.status === "chosen";
@@ -64,10 +103,11 @@ const BidCard = ({ code, bid, canChoose, onChoose }) => {
       <div className="flex items-start gap-3">
         <MistriAvatar photo={vendor.photo} name={vendor.name} size="h-12 w-12 text-base" />
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-1.5 font-bold wrap-break-word">
+          <Link href={vehiclePath(vendor)} target="_blank" data-bid-profile className="flex w-fit flex-wrap items-center gap-1.5 font-bold wrap-break-word hover:text-primary hover:underline">
             {vendor.name}
             {vendor.isVerified && <BadgeCheck className="h-4 w-4 text-success" aria-label="যাচাই করা" />}
-          </p>
+            <ExternalLink className="h-3.5 w-3.5 text-muted" aria-label="প্রোফাইল দেখুন (নতুন tab)" />
+          </Link>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
             <span className="flex items-center gap-1">
               {vendor.kind === "company" ? <Building2 className="h-3.5 w-3.5" aria-hidden="true" /> : <Truck className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -77,11 +117,24 @@ const BidCard = ({ code, bid, canChoose, onChoose }) => {
               <Star className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
               {vendor.ratingCount ? `${toBanglaNumber(vendor.ratingAvg.toFixed(1))} (${toBanglaNumber(vendor.ratingCount)})` : "নতুন"}
             </span>
-            <span>{toBanglaNumber(vendor.jobsDone)}টা কাজ শেষ</span>
+            <span>{toBanglaNumber(vendor.jobsDone)}টা ট্রিপ শেষ</span>
+            {vendor.distanceKm !== null && vendor.distanceKm !== undefined && (
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                গ্যারেজ {toBanglaNumber(vendor.distanceKm)} কিমি দূরে
+              </span>
+            )}
           </p>
+          {vendor.recentCancels >= 2 && (
+            <p data-bid-warning className="mt-1 flex items-center gap-1 text-xs font-semibold text-warning-foreground">
+              <TriangleAlert className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+              সম্প্রতি {toBanglaNumber(vendor.recentCancels)} বার বাছা হওয়ার পরে বাতিল করেছেন বা আসেননি
+            </p>
+          )}
         </div>
         <p data-bid-price className="shrink-0 text-xl font-bold">{formatMoney(bid.price)}</p>
       </div>
+      {!isChosen && <BidTags bid={bid} />}
       <div className="flex flex-wrap gap-1.5 text-xs">
         <span className="rounded-md bg-primary-soft px-2 py-0.5 font-medium text-primary">{bid.vehicleTypeName}</span>
         {bid.labourCount > 0 && <span className="rounded-md bg-background px-2 py-0.5">{toBanglaNumber(bid.labourCount)} জন লোক</span>}
@@ -91,6 +144,39 @@ const BidCard = ({ code, bid, canChoose, onChoose }) => {
           </span>
         ))}
       </div>
+      {/* কেন এই দাম — পুরনো বিডে ভাঙা হিসাব নেই */}
+      {bid.fare !== null && bid.fare !== undefined && (
+        <dl data-bid-breakdown className="flex flex-col gap-1 rounded-xl bg-background px-3 py-2 text-xs">
+          <div className="flex justify-between gap-2">
+            <dt className="text-muted">গাড়ি ভাড়া</dt>
+            <dd className="font-semibold tabular-nums">{formatMoney(bid.fare)}</dd>
+          </div>
+          {bid.labourCount > 0 && (
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted">
+                লেবার {toBanglaNumber(bid.labourCount)} জন × {formatMoney(bid.labourRate)}
+              </dt>
+              <dd className="font-semibold tabular-nums">{formatMoney(bid.labourCount * bid.labourRate)}</dd>
+            </div>
+          )}
+          {bid.includesPacking && (
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted">প্যাকিং</dt>
+              <dd className="font-semibold tabular-nums">{bid.packingPrice ? formatMoney(bid.packingPrice) : "দামের মধ্যে"}</dd>
+            </div>
+          )}
+          {bid.otherPrice > 0 && (
+            <div className="flex justify-between gap-2">
+              <dt className="min-w-0 truncate text-muted">{bid.otherLabel}</dt>
+              <dd className="font-semibold tabular-nums">{formatMoney(bid.otherPrice)}</dd>
+            </div>
+          )}
+          <div className="flex justify-between gap-2 border-t border-border pt-1">
+            <dt className="font-semibold">মোট</dt>
+            <dd className="font-bold tabular-nums">{formatMoney(bid.price)}</dd>
+          </div>
+        </dl>
+      )}
       {bid.note && <p className="text-sm wrap-break-word whitespace-pre-wrap">{bid.note}</p>}
       {isChosen ? (
         <div data-chosen-contact className="flex flex-col gap-2 rounded-xl bg-success-soft p-3">
@@ -124,14 +210,16 @@ const BidCard = ({ code, bid, canChoose, onChoose }) => {
   );
 };
 
-// একটা অনুরোধ — কাজের বিবরণ, আসা দাম (কম আগে), বাছা আর বাতিল; নতুন দাম এলে নিজে বদলায়
+// একটা অনুরোধ — কাজের বিবরণ, আসা দাম (সবচেয়ে ভালো মিল আগে), তুলনা, বাছা আর বাতিল; নতুন দাম এলে নিজে বদলায়
 const BookingDetailPage = ({ params }) => {
   const { code } = use(params);
   const { data, isLoading, error, refetch } = useGetMyBookingQuery(code, { pollingInterval: 60000 });
   const [choose, { isLoading: isChoosing }] = useChooseBidMutation();
   const [cancel, { isLoading: isCancelling }] = useCancelBookingMutation();
+  const [openToAll, { isLoading: isOpening }] = useOpenBookingToAllMutation();
   const [picked, setPicked] = useState(null);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [isComparing, setIsComparing] = useState(false);
   const request = data?.data;
 
   useSocketEvent("booking", (payload) => payload?.code === code && refetch());
@@ -151,6 +239,15 @@ const BookingDetailPage = ({ params }) => {
       setPicked(null);
     } catch (err) {
       toast.error(getErrorMessage(err, "বাছা যায়নি।"));
+    }
+  };
+
+  const handleOpenAll = async () => {
+    try {
+      await openToAll(code).unwrap();
+      toast.success("সবার কাছে পাঠানো হয়েছে — কাছের গাড়িওয়ালারা খবর পাচ্ছেন");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "হয়নি।"));
     }
   };
 
@@ -188,10 +285,64 @@ const BookingDetailPage = ({ params }) => {
         </p>
       </Card>
 
-      {request.status === "open" && (
-        <p className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
-          {shownBids.length ? `${toBanglaNumber(shownBids.length)}টা দাম এসেছে — কম দাম আগে। রেটিং দেখে একজনকে বাছুন।` : "কাছের গাড়িওয়ালারা খবর পেয়েছেন — দাম এলে এখানে দেখাবে, ইমেইলেও জানাব।"}
+      {request.direct && request.status === "open" && !request.direct.noReply && shownBids.length === 0 && (
+        <p data-booking-direct className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
+          শুধু {request.direct.name} কে পাঠানো হয়েছে — দাম দিলে এখানে দেখাবে। ৬ ঘণ্টায় দাম না এলে কাছের ৩ জন Pro দেখাব।
         </p>
+      )}
+
+      {request.direct?.noReply && (
+        <Card data-booking-fallback className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-base font-bold">{request.direct.name} ৬ ঘণ্টায় দাম দেননি</h2>
+            <p className="text-sm text-muted">কাছের এই Pro গাড়িওয়ালাদের সরাসরি ফোন করতে পারেন, বা অনুরোধটা সবার কাছে পাঠান।</p>
+          </div>
+          {request.direct.suggestions.length > 0 && (
+            <ul className="flex flex-col divide-y divide-border">
+              {request.direct.suggestions.map((owner) => (
+                <li key={owner.code} data-suggested-pro={owner.code} className="flex items-center gap-3 py-2.5">
+                  <MistriAvatar photo={owner.photo} name={owner.name} size="h-10 w-10 text-sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold">{owner.name}</p>
+                    <p className="text-xs text-muted">
+                      {owner.ratingCount ? `★ ${toBanglaNumber(owner.ratingAvg.toFixed(1))} · ` : ""}
+                      {toBanglaNumber(owner.distanceKm)} কিমি দূরে
+                    </p>
+                  </div>
+                  <Link href={vehiclePath(owner)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    দেখুন ও ফোন
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button data-booking-open-all variant="secondary" onClick={handleOpenAll} disabled={isOpening}>
+            <Truck className="h-4 w-4" aria-hidden="true" />
+            সবার কাছে পাঠান
+          </Button>
+        </Card>
+      )}
+
+      {request.status === "open" && !(request.direct && shownBids.length === 0) && (
+        <p className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
+          {shownBids.length ? `${toBanglaNumber(shownBids.length)}/${toBanglaNumber(MAX_BIDS)}টা দাম এসেছে — সবচেয়ে ভালো মিল আগে সাজানো। রেটিং, ট্রিপ আর দামের হিসাব দেখে একজনকে বাছুন।` : "কাছের গাড়িওয়ালারা খবর পেয়েছেন — দাম এলে এখানে দেখাবে, ইমেইলেও জানাব।"}
+        </p>
+      )}
+
+      {request.status === "open" && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p data-bids-close className="flex items-center gap-1.5 text-sm text-muted">
+            <Clock3 className="h-4 w-4" aria-hidden="true" />
+            বিড বন্ধ হবে {closeText(request.bidsCloseAt)}
+          </p>
+          {shownBids.length > 1 && (
+            <button type="button" data-bid-compare-open onClick={() => setIsComparing(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/15 bg-primary-soft/70 px-4 text-sm font-semibold text-primary hover:bg-primary-soft">
+              <Scale className="h-4 w-4" aria-hidden="true" />
+              সব বিড তুলনা করুন
+            </button>
+          )}
+        </div>
       )}
 
       <div data-bids className="flex flex-col gap-3">
@@ -209,6 +360,17 @@ const BookingDetailPage = ({ params }) => {
         </Button>
       )}
 
+      {isComparing && (
+        <BidCompare
+          bids={shownBids}
+          canChoose={canChoose}
+          onChoose={(bid) => {
+            setIsComparing(false);
+            setPicked(bid);
+          }}
+          onClose={() => setIsComparing(false)}
+        />
+      )}
       {picked && (
         <ConfirmDialog
           title={`${picked.vendor.name}-কে বাছবেন?`}

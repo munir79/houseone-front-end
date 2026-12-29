@@ -6,6 +6,7 @@ import { Building2, DoorOpen, KeyRound, LayoutGrid, Plus, Search, SearchX, WifiO
 import AddAssetModal from "./AddAssetModal";
 import PropertyCard from "./PropertyCard";
 import UnitAssetCard from "./UnitAssetCard";
+import { useOutsidePlan } from "@/hooks/useOutsidePlan";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
@@ -34,6 +35,7 @@ const AssetListPage = ({ scope, title, description, emptyTitle, emptyText, top, 
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { isPlaceOutside } = useOutsidePlan();
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -102,7 +104,7 @@ const AssetListPage = ({ scope, title, description, emptyTitle, emptyText, top, 
       <>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((row) =>
-            tab === "houses" ? <PropertyCard key={row._id} property={row} note={cardNote?.(row)} /> : <UnitAssetCard key={row._id} asset={row} note={cardNote?.({ ...row.building, myAccess: row.myAccess })} />
+            tab === "houses" ? <PropertyCard key={row._id} property={row} note={cardNote?.(row)} isOutside={isPlaceOutside(row._id)} /> : <UnitAssetCard key={row._id} asset={row} note={cardNote?.({ ...row.building, myAccess: row.myAccess })} />
           )}
         </div>
         <Pagination page={page} totalPages={result?.meta?.totalPages || 1} onChange={setPage} />

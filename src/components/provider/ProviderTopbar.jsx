@@ -10,12 +10,14 @@ import { useProviderPortal } from "@/components/provider/ProviderPortal";
 import NotificationBell from "@/components/notification/NotificationBell";
 import Logo from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
+import { portalText } from "@/lib/portals/portalText";
 
 const itemClass = "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium hover:bg-primary-soft";
 
 // ছবিতে চাপলে — নাম, প্রোফাইল, সেটিংস, বের হন
 const ProfileMenu = ({ profile, account, onLogout }) => {
   const portal = useProviderPortal();
+  const text = portalText(portal.lang);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
   // কোম্পানির ম্যানেজার — নিজের নাম, নিচে কোন কোম্পানির
@@ -47,7 +49,7 @@ const ProfileMenu = ({ profile, account, onLogout }) => {
         <MistriAvatar photo={isManager ? null : profile.photo?.url} name={name} size="h-10 w-10 text-sm rounded-full!" />
         <span className="hidden max-w-36 min-w-0 lg:block">
           <span className="block truncate text-sm font-semibold">{name}</span>
-          <span className="block truncate text-xs text-muted">{isManager ? `${profile.name} · ম্যানেজার` : portal.label}</span>
+          <span className="block truncate text-xs text-muted">{isManager ? `${profile.name} · ${text.manager}` : (portal.subtitleOf?.(profile) ?? portal.label)}</span>
         </span>
         <ChevronDown className={cn("hidden h-4 w-4 shrink-0 text-muted transition-transform lg:block", isOpen && "rotate-180")} aria-hidden="true" />
       </button>
@@ -56,22 +58,22 @@ const ProfileMenu = ({ profile, account, onLogout }) => {
         <div className="absolute top-full right-0 z-50 mt-2 w-64 rounded-2xl border border-border bg-surface p-1.5 shadow-card">
           <div className="border-b border-border px-3 py-2">
             <p className="text-sm font-semibold wrap-break-word">{name}</p>
-            {isManager && <p className="text-xs wrap-break-word text-muted">{profile.name} এর ম্যানেজার</p>}
+            {isManager && <p className="text-xs wrap-break-word text-muted">{text.managerOf(profile.name)}</p>}
             <p className="text-xs wrap-break-word text-muted">{account?.email}</p>
           </div>
           {portal.nav.some(({ href }) => href === `${portal.base}/profile`) && (
             <Link href={`${portal.base}/profile`} onClick={() => setIsOpen(false)} className={itemClass}>
               <UserRound className="h-4 w-4" aria-hidden="true" />
-              আমার প্রোফাইল
+              {text.myProfile}
             </Link>
           )}
           <Link href={`${portal.base}/settings`} onClick={() => setIsOpen(false)} className={itemClass}>
             <Settings className="h-4 w-4" aria-hidden="true" />
-            সেটিংস
+            {text.settings}
           </Link>
           <button type="button" onClick={onLogout} className={itemClass}>
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            বের হন
+            {text.logout}
           </button>
         </div>
       )}
@@ -83,11 +85,15 @@ const ProfileMenu = ({ profile, account, onLogout }) => {
 const ProviderTopbar = ({ profile, account, onLogout, isCollapsed, onToggleSidebar }) => {
   const portal = useProviderPortal();
   const pathname = usePathname();
+  const text = portalText(portal.lang);
   const ToggleIcon = isCollapsed ? PanelLeftOpen : PanelLeftClose;
+  // ভেতরের পাতা (যেমন /engineer/posts/abc) — যে menu এর ভেতরে, তার নাম
+  const parent = portal.nav.filter(({ href }) => href !== portal.base && pathname.startsWith(`${href}/`)).sort((a, b) => b.href.length - a.href.length)[0];
+  const pageTitle = portal.titles[pathname] ?? parent?.label ?? portal.label;
 
   return (
     <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2 md:px-6">
-      <Link href={portal.base} aria-label="ড্যাশবোর্ডে যান" className="min-w-0 md:hidden">
+      <Link href={portal.base} aria-label={text.goHome} className="min-w-0 md:hidden">
         <Logo iconOnly />
       </Link>
 
@@ -102,7 +108,7 @@ const ProviderTopbar = ({ profile, account, onLogout, isCollapsed, onToggleSideb
           <ToggleIcon className="h-5 w-5" aria-hidden="true" />
         </button>
         <p data-portal-page-title className="truncate text-base font-bold">
-          {portal.titles[pathname] ?? portal.label}
+          {pageTitle}
         </p>
       </div>
 

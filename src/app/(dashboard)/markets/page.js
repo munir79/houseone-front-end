@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DoorOpen, KeyRound, LayoutGrid, Plus, Search, SearchX, Store, WifiOff } from "lucide-react";
 import PropertyCard from "@/components/property/PropertyCard";
+import { useOutsidePlan } from "@/hooks/useOutsidePlan";
 import PropertyFormModal from "@/components/property/PropertyFormModal";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -24,6 +25,7 @@ const PAGE_SIZE = 12;
 // আমার মার্কেট — মার্কেটের জগতের সব মার্কেট
 const MarketsPage = () => {
   const router = useRouter();
+  const { isPlaceOutside } = useOutsidePlan();
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -79,7 +81,7 @@ const MarketsPage = () => {
       <>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {markets.map((market) => (
-            <PropertyCard key={market._id} property={market} />
+            <PropertyCard key={market._id} property={market} isOutside={isPlaceOutside(market._id)} />
           ))}
         </div>
         <Pagination page={page} totalPages={meta?.totalPages || 1} onChange={setPage} />

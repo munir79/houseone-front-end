@@ -1,3 +1,4 @@
+import { isOwnCode } from "@/lib/ownProfile";
 import { getDeviceId } from "@/lib/device";
 
 // সেবাদাতার public খোঁজা আর পাতা — মিস্ত্রি, গাড়িওয়ালা; login ছাড়া, তাই RTK Query নয়
@@ -40,8 +41,9 @@ export const createProviderPublicApi = ({ listUrl, oneUrl, keys }) => {
       if (response.status === 404) return null;
       return readJson(response);
     },
-    reveal: (code, via) => post(code, "contact", { via }),
-    recordView: (code) => post(code, "view", {}),
+    // source — কোথা থেকে (profile, project, search, compare, team); project — প্রকল্পের code; নিজের পাতা হলে self
+    reveal: (code, via, { source = "profile", project = null } = {}) => post(code, "contact", { via, source, ...(project ? { project } : {}), self: isOwnCode(code) }),
+    recordView: (code) => post(code, "view", { self: isOwnCode(code) }),
     sendReview: (code, review) => post(code, "reviews", review),
     sendReport: (code, report) => post(code, "report", report),
     fetchReviewStatus: async (code) => readJson(await fetch(`${oneUrl(code)}/review-status?device=${getDeviceId()}`, { cache: "no-store" })),

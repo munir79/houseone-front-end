@@ -13,8 +13,8 @@ const EngineerProfilePage = () => {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold">প্রোফাইল</h1>
-        <p className="mt-1 text-sm text-muted">যত পূর্ণ, খোঁজায় তত উপরে। যাচাইয়ের কাগজ কেউ দেখবে না।</p>
+        <h1 className="text-2xl font-bold">Profile</h1>
+        <p className="mt-1 text-sm text-muted">The more complete it is, the higher you show in search.</p>
       </div>
       {profile && <EngineerProfileForm key={profile.updatedAt} profile={profile} account={account?.data} />}
     </>

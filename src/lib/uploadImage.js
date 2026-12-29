@@ -1,7 +1,7 @@
 const MAX_IMAGE_SIDE = 1600;
 
 // আপলোডের আগেই ছবি ছোট করা — ধীর Net এও দ্রুত যায়
-const compressImage = async (file) => {
+export const compressImage = async (file) => {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
 

@@ -9,11 +9,15 @@ import Input from "@/components/ui/Input";
 import PasswordInput from "@/components/ui/PasswordInput";
 import Skeleton from "@/components/ui/Skeleton";
 import { getErrorMessage } from "@/lib/getErrorMessage";
+import { safeBack } from "@/lib/safeBack";
 import { useResetPasswordMutation, useVerifyOtpMutation } from "@/redux/features/auth/authApi";
 
 const ResetPasswordForm = () => {
   const router = useRouter();
-  const email = useSearchParams().get("email") || "";
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email") || "";
+  // সেবাদাতার login থেকে এলে নতুন পাসওয়ার্ডের পরে সেখানে
+  const back = safeBack(searchParams.get("back"));
   const [otp, setOtp] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [password, setPassword] = useState("");
@@ -50,7 +54,7 @@ const ResetPasswordForm = () => {
     try {
       const response = await resetPassword({ resetToken, newPassword: password }).unwrap();
       toast.success(response.message);
-      router.replace("/login");
+      router.replace(back);
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not reset the password."));
     }

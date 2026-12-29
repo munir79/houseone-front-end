@@ -33,7 +33,8 @@ export const DESTINATION_MODES = [
   { value: "all", label: "সারা দেশে" },
 ];
 
-export const LIMITS = { individual: { districts: 3, vehicles: 5 }, company: { districts: 64, garages: 20, vehicles: 200 } };
+// গাড়ির সংখ্যার শেষ সীমা (সিস্টেম রক্ষায়) — package এ Free ১টা কাজ পায়, Pro/Business সীমাহীন
+export const LIMITS = { individual: { districts: 3, vehicles: 200 }, company: { districts: 64, garages: 20, vehicles: 200 } };
 
 export const typeName = (key) => VEHICLE_TYPES.find((type) => type.key === key)?.name ?? key;
 export const serviceName = (key) => VEHICLE_SERVICES.find((service) => service.key === key)?.name ?? key;

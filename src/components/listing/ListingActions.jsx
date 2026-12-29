@@ -33,7 +33,9 @@ export const shareListing = async (listing) => {
   }
 };
 
-export const canRenewListing = (listing) => listing.status === "Expired" || daysLeft(listing.expiresAt) <= RENEW_WINDOW_DAYS;
+// Grihox সরানো বিজ্ঞাপন — মালিক আবার চালু, বদল বা বন্ধ করতে পারেন না
+const isRemovedListing = (listing) => listing.status === "Removed";
+export const canRenewListing = (listing) => !isRemovedListing(listing) && (listing.status === "Expired" || daysLeft(listing.expiresAt) <= RENEW_WINDOW_DAYS);
 
 // বিজ্ঞাপনের সব কাজ — Unit পাতা ও To-Let Marketplace দুই জায়গাতেই
 const ListingActions = ({ listing, unitId, alwaysMenu = false }) => {
@@ -55,11 +57,13 @@ const ListingActions = ({ listing, unitId, alwaysMenu = false }) => {
     listing.status === "Active" && { key: "view", label: "পাতা দেখুন", icon: ExternalLink, onClick: () => window.open(listingPath(listing), "_blank", "noopener") },
     listing.status === "Active" && { key: "share", label: "শেয়ার", icon: Share2, onClick: () => shareListing(listing) },
     canRenewListing(listing) && { key: "renew", label: "আবার চালু (৩০ দিন)", icon: RefreshCw, onClick: () => run("renew") },
-    { key: "edit", label: "Edit", icon: Pencil, onClick: () => setIsEditing(true) },
+    !isRemovedListing(listing) && { key: "edit", label: "Edit", icon: Pencil, onClick: () => setIsEditing(true) },
     listing.status === "Active" && { key: "pause", label: "কিছুদিন বন্ধ রাখুন", icon: Pause, onClick: () => run("pause") },
     listing.status === "Paused" && { key: "resume", label: "আবার চালু", icon: Play, onClick: () => run("resume") },
-    { key: "close", label: "বিজ্ঞাপন বন্ধ", icon: XCircle, onClick: () => setIsClosing(true) },
+    !isRemovedListing(listing) && { key: "close", label: "বিজ্ঞাপন বন্ধ", icon: XCircle, onClick: () => setIsClosing(true) },
   ].filter(Boolean);
+  // সরানো বিজ্ঞাপনে কোনো কাজ নেই — সাহায্যে জানাতে হয়
+  if (items.length === 0) return null;
 
   return (
     <>

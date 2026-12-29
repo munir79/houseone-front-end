@@ -9,7 +9,10 @@ const JobSummary = ({ job, isShort = false }) => {
   return (
     <div className="flex flex-col gap-1.5 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-bold wrap-break-word">{job.workTypeName}</p>
+        <p className="flex flex-wrap items-center gap-2 font-bold wrap-break-word">
+          {job.workTypeName}
+          {job.isNew && <span data-new-label className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">নতুন</span>}
+        </p>
         {status && <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", status.tone)}>{status.label}</span>}
       </div>
       <p className="flex items-start gap-1.5 text-muted">

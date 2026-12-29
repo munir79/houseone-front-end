@@ -142,7 +142,7 @@ const DriversCard = ({ drivers }) => {
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold wrap-break-word">
                   {typeName(driver.type)}
-                  {driver.status === "repair" && <span className="ml-2 text-xs font-normal text-warning-foreground">মেরামতে</span>}
+                  {driver.status === "repair" && <span className="ml-2 text-xs font-normal text-warning-foreground">এখন বন্ধ</span>}
                 </span>
                 <span className="block text-xs wrap-break-word text-muted">{driver.driverPhone ? `${driver.driverName || "চালক"} · ${driver.driverPhone}` : "চালকের নাম আর মোবাইল দেওয়া নেই"}</span>
                 {driver.hasLink && <span className="block text-xs text-success">link চালু{driver.lastSeenAt ? ` · শেষ দেখেছেন ${formatDate(driver.lastSeenAt)}` : " · এখনো খোলেননি"}</span>}

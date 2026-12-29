@@ -10,6 +10,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import { useNotificationSound } from "@/hooks/useNotificationSound";
 import { cn } from "@/lib/cn";
 import { formatTimeAgo } from "@/lib/formatTimeAgo";
+import { useOptionalProviderPortal } from "@/components/provider/ProviderPortal";
 import { notificationLink } from "@/lib/notificationLink";
 import {
   useDeleteNotificationMutation,
@@ -21,6 +22,7 @@ import { useSocketEvent } from "@/socket/useSocketEvent";
 
 // allHref — মিস্ত্রির portal এ নিজের নোটিশের পাতা
 const NotificationBell = ({ allHref = "/notifications" }) => {
+  const isEn = useOptionalProviderPortal()?.lang === "en";
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
@@ -157,7 +159,7 @@ const NotificationBell = ({ allHref = "/notifications" }) => {
             )}
           </div>
           <Link href={allHref} onClick={() => setIsOpen(false)} className="flex min-h-11 items-center justify-center border-t border-border text-sm font-semibold text-primary hover:bg-primary-soft">
-            সব নোটিফিকেশন দেখুন
+            {isEn ? "View all notifications" : "সব নোটিফিকেশন দেখুন"}
           </Link>
         </div>
       )}

@@ -24,7 +24,7 @@ export const myPlace = ({ latitude, longitude }) => {
 
 // বাংলাদেশের যেকোনো জায়গা — লিখলে Photon থেকে, বাছলে lat/lng; GPS বোতামে নিজের জায়গা
 // id আর label — একই পাতায় বা অন্য ফর্মে আলাদা দরকার হলে
-const LocationSearch = ({ value, onChange, id = "toLetPlace", label = "লোকেশন" }) => {
+const LocationSearch = ({ value, onChange, id = "toLetPlace", label = "লোকেশন", placeholder = "এলাকা, রাস্তা বা জায়গার নাম" }) => {
   const listId = useId();
   const boxRef = useRef(null);
   const [results, setResults] = useState([]);
@@ -123,7 +123,7 @@ const LocationSearch = ({ value, onChange, id = "toLetPlace", label = "লোক
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
           autoComplete="off"
-          placeholder="এলাকা, রাস্তা বা জায়গার নাম"
+          placeholder={placeholder}
           value={text}
           onChange={(event) => {
             setHasTyped(true);

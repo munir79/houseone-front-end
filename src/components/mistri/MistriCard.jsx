@@ -45,7 +45,7 @@ const MistriCard = ({ mistri }) => (
       <span>{mistri.visitCharge !== null && mistri.visitCharge !== undefined ? `ভিজিট ${formatMoney(mistri.visitCharge)} থেকে` : "দাম ফোনে জানাবেন"}</span>
       {mistri.isBusy && <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">এখন ব্যস্ত</span>}
     </div>
-    <ProviderContact code={mistri.code} name={mistri.name} compact />
+    <ProviderContact code={mistri.code} name={mistri.name} compact requestHref={mistri.plan === "free" ? `/booking/mistri/new?to=${mistri.code}` : null} />
   </article>
 );
 

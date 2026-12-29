@@ -2,7 +2,7 @@ import Image from "next/image";
 import { HandCoins, Hand, PhoneCall, PenLine } from "lucide-react";
 import JobPostForm from "@/components/job/JobPostForm";
 import { MISTRI_HERO_IMAGE } from "@/lib/mistriOptions";
-import { fetchWorkTypes } from "@/lib/publicMistri";
+import { fetchMistri, fetchWorkTypes } from "@/lib/publicMistri";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 
 const STEPS = [
@@ -14,8 +14,12 @@ const STEPS = [
 export const metadata = { title: "মিস্ত্রি ডাকুন — কাজ পোস্ট করুন · Grihox", alternates: { canonical: "/booking/mistri/new" } };
 
 // মিস্ত্রি ডাকুন — কাজ লিখুন, কাছের মিস্ত্রিরা সাড়া দেবেন; দাম ফোনে ঠিক
-export default async function NewJobPostPage() {
+// ?to=মিস্ত্রির code — Free মিস্ত্রিকে "অনুরোধ পাঠান"; শুধু তিনি দেখেন, তাঁর কাজের ধরন থেকে বাছা
+export default async function NewJobPostPage({ searchParams }) {
+  const params = await searchParams;
   const workTypes = await fetchWorkTypes().catch(() => []);
+  const target = typeof params.to === "string" && /^[a-z0-9]{6}$/.test(params.to) ? await fetchMistri(params.to).catch(() => null) : null;
+  const direct = target ? { code: target.code, name: target.name, workTypes: target.workTypes.map(({ _id }) => String(_id)) } : null;
 
   return (
     <>
@@ -28,8 +32,8 @@ export default async function NewJobPostPage() {
               <HandCoins className="h-4 w-4" aria-hidden="true" />
               বিনামূল্যে · মাঝখানে কোনো টাকা নেই
             </p>
-            <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-sidebar-foreground sm:text-4xl">মিস্ত্রি ডাকুন</h1>
-            <p className="mt-2 text-sm text-sidebar-foreground/90 sm:text-base">কাজটা লিখুন — কাছের মিস্ত্রিরা সাড়া দেবেন। রেটিং আর কাজ দেখে পছন্দের জনকে ফোন করুন, দাম নিজেরা ঠিক করুন।</p>
+            <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-sidebar-foreground sm:text-4xl">{direct ? `${direct.name} কে কাজ পাঠান` : "মিস্ত্রি ডাকুন"}</h1>
+            <p className="mt-2 text-sm text-sidebar-foreground/90 sm:text-base">{direct ? "কাজটা লিখুন — শুধু তিনি দেখবেন। সাড়া দিলে দুজনে দুজনের নম্বর পাবেন। ৬ ঘণ্টায় সাড়া না এলে কাছের ৩ জন Pro দেখাব।" : "কাজটা লিখুন — কাছের মিস্ত্রিরা সাড়া দেবেন। রেটিং আর কাজ দেখে পছন্দের জনকে ফোন করুন, দাম নিজেরা ঠিক করুন।"}</p>
           </div>
           <ol data-job-steps className="flex flex-wrap gap-2">
             {STEPS.map(({ icon: Icon, label }, index) => (
@@ -45,7 +49,7 @@ export default async function NewJobPostPage() {
 
       <div className="relative mx-auto -mt-12 w-full max-w-4xl px-4 pb-10 md:-mt-14">
         <div className="rounded-3xl bg-background p-3 shadow-card md:p-5">
-          <JobPostForm workTypes={workTypes} />
+          <JobPostForm workTypes={direct ? workTypes.filter(({ _id }) => direct.workTypes.includes(String(_id))) : workTypes} direct={direct} />
         </div>
       </div>
     </>

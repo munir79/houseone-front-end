@@ -1,7 +1,7 @@
 // npm run dev এ নিজের computer এর backend, build করা (Vercel) site এ live backend
 // NEXT_PUBLIC_API_URL দিলে সেটাই — অন্য কোনো server এ চালাতে
 const isProduction = process.env.NODE_ENV === "production";
-const LOCAL_API = 'http://localhost:5000/';
+const LOCAL_API = 'http://localhost:5001/';
 const LIVE_API = 'https://houseonebackend.onrender.com/';
 const LOCAL_SITE = 'http://localhost:3000';
 const LIVE_SITE = 'https://houseone-front-end-bd5p.vercel.app';
@@ -11,6 +11,22 @@ export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (isProduction ? LIVE_
 
 // API Basery
 export const API_BASE_URL = baseUriBackend + 'api/v1/';
+
+// সব portal এর দাম — public /pricing পাতা
+export const PUBLIC_BILLING_PLANS = API_BASE_URL + 'public/billing/plans';
+// নিজের package, bKash payment শুরু, payment এর ইতিহাস ও রসিদ
+export const MY_BILLING = API_BASE_URL + 'billing/me';
+export const BILLING_CHECKOUT = API_BASE_URL + 'billing/checkout';
+export const BILLING_PAYMENTS = API_BASE_URL + 'billing/payments';
+export const BILLING_OUTSIDE = API_BASE_URL + 'billing/outside';
+export const BILLING_KEPT = API_BASE_URL + 'billing/kept';
+// সমস্যা জানানো আর উত্তর
+export const SUPPORT_TICKETS = API_BASE_URL + 'support/tickets';
+// কেনা-বেচা — মালিকের পোস্ট আর public খোঁজা
+export const SALE = API_BASE_URL + 'sale';
+export const PUBLIC_SALE = API_BASE_URL + 'public/sale';
+// Grihox এর দল (/system-access)
+export const SYSTEM = API_BASE_URL + 'system';
 
 // Authentication
 export const SIGN_UP = API_BASE_URL + 'user/sign-up';

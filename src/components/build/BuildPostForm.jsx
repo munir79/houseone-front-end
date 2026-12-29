@@ -13,7 +13,7 @@ import MultiImageUpload from "@/components/ui/MultiImageUpload";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import { useAuthToken } from "@/hooks/useAuthToken";
-import { BUDGETS, BUILD_NEEDS, START_WHEN, buildPath, labelOf } from "@/lib/buildOptions";
+import { BUDGETS, BUILD_NEEDS, NEED_TYPES, START_WHEN, buildPath, labelOf } from "@/lib/buildOptions";
 import { DISTRICT_OPTIONS } from "@/lib/districts";
 import { getErrorMessage } from "@/lib/getErrorMessage";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
@@ -48,7 +48,9 @@ const prefillFromLink = (draft) => {
 };
 
 // প্রকল্প পোস্ট — তিন ধাপ; login না থাকলে শেষে ইমেইল কোড, তারপর নিজে থেকে পাঠানো
-const BuildPostForm = () => {
+// direct — শুধু একজন প্রতিষ্ঠানকে পাঠানো ({ code, name, types }); শুধু তাঁর কাজের ধরন দেখায়
+const BuildPostForm = ({ direct = null }) => {
+  const needs = direct ? BUILD_NEEDS.filter(({ value }) => NEED_TYPES[value]?.some((type) => direct.types.includes(type))) : BUILD_NEEDS;
   const router = useRouter();
   const token = useAuthToken();
   const [step, setStep] = useState(1);
@@ -96,13 +98,14 @@ const BuildPostForm = () => {
 
   const submit = async () => {
     try {
-      const { data } = await createPost({ ...values, areaName: values.areaName.trim(), landKatha: numberOrNull(values.landKatha), floors: numberOrNull(values.floors), contactPhone: values.contactPhone.replace(/[\s-]/g, ""), photos }).unwrap();
+      const need = needs.some(({ value }) => value === values.need) ? values.need : needs[0]?.value;
+      const { data } = await createPost({ ...values, need, areaName: values.areaName.trim(), landKatha: numberOrNull(values.landKatha), floors: numberOrNull(values.floors), contactPhone: values.contactPhone.replace(/[\s-]/g, ""), photos, ...(direct ? { directTo: direct.code } : {}) }).unwrap();
       try {
         sessionStorage.removeItem(DRAFT_KEY);
       } catch {
         // private window
       }
-      toast.success("পোস্ট হয়েছে — মিলে যাওয়া ইঞ্জিনিয়ার ও প্রতিষ্ঠানেরা খবর পাচ্ছেন");
+      toast.success(direct ? `পাঠানো হয়েছে — ${direct.name} খবর পেয়েছেন` : "পোস্ট হয়েছে — মিলে যাওয়া ইঞ্জিনিয়ার ও প্রতিষ্ঠানেরা খবর পাচ্ছেন");
       router.push(buildPath(data.code));
     } catch (err) {
       toast.error(getErrorMessage(err, "পাঠানো যায়নি। আবার চেষ্টা করুন।"));
@@ -119,12 +122,17 @@ const BuildPostForm = () => {
 
   return (
     <form data-build-form data-step={step} onSubmit={handleNext} noValidate className="flex flex-col gap-4">
+      {direct && (
+        <p data-build-direct className="rounded-xl bg-primary-soft px-4 py-2.5 text-sm font-semibold text-primary">
+          শুধু {direct.name} এই প্রকল্প দেখবেন — অন্য কেউ নয়
+        </p>
+      )}
       <Stepper steps={STEPS} step={step} />
 
       {step === 1 && (
         <>
           <Panel title="কী চান?" hint="এটা দেখেই ঠিক মানুষের কাছে খবর যাবে।">
-            <Choice name="need" options={BUILD_NEEDS} value={values.need} onChange={(need) => set({ need })} columns="grid-cols-1 sm:grid-cols-2" />
+            <Choice name="need" options={needs} value={needs.some(({ value }) => value === values.need) ? values.need : needs[0]?.value} onChange={(need) => set({ need })} columns="grid-cols-1 sm:grid-cols-2" />
           </Panel>
           <Panel title="কোথায়?">
             <div className="grid gap-4 sm:grid-cols-2">

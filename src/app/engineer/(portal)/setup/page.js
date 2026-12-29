@@ -14,15 +14,15 @@ const EngineerSetupPage = () => {
   const hasProfile = Boolean(mine?.data);
 
   useEffect(() => {
-    if (hasProfile) router.replace("/engineer/projects");
+    if (hasProfile) router.replace("/engineer/projects?add=1");
   }, [hasProfile, router]);
 
   return (
     <>
       <div>
-        <p className="text-sm font-semibold text-primary">মাত্র ২ ধাপ · ২ মিনিট</p>
-        <h1 className="mt-1 text-2xl font-bold">প্রোফাইল চালু করুন</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">আপনি কে, কী কাজ করেন আর কোন জেলায় — এটুকু দিলেই প্রোফাইল চালু। তারপর শেষ করা প্রকল্প যোগ করুন, মানুষ কাজ দেখেই বাছেন।</p>
+        <p className="text-sm font-semibold text-primary">Just 2 steps · 2 minutes</p>
+        <h1 className="mt-1 text-2xl font-bold">Create your profile</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted">Tell us who you are, what you do and where — that is enough to go live. Then add your finished projects; clients choose by the work they see.</p>
       </div>
       <EngineerProfileForm profile={null} account={account?.data} isSetup />
     </>

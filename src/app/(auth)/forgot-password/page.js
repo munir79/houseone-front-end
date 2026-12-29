@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { getErrorMessage } from "@/lib/getErrorMessage";
+import { safeBack } from "@/lib/safeBack";
 import { useForgotPasswordMutation } from "@/redux/features/auth/authApi";
 
-const ForgotPasswordPage = () => {
+const ForgotPasswordForm = () => {
   const router = useRouter();
+  const back = safeBack(useSearchParams().get("back"));
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
 
@@ -27,7 +29,7 @@ const ForgotPasswordPage = () => {
     try {
       const response = await forgotPassword({ email }).unwrap();
       toast.success(response.message);
-      router.push(`/reset-password?email=${encodeURIComponent(email.trim())}`);
+      router.push(`/reset-password?email=${encodeURIComponent(email.trim())}${back !== "/login" ? `&back=${encodeURIComponent(back)}` : ""}`);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -58,12 +60,18 @@ const ForgotPasswordPage = () => {
       </form>
 
       <p className="mt-6 text-center text-sm">
-        <Link href="/login" className="font-medium text-primary hover:underline">
+        <Link href={back} className="font-medium text-primary hover:underline">
           Back to sign in
         </Link>
       </p>
     </div>
   );
 };
+
+const ForgotPasswordPage = () => (
+  <Suspense>
+    <ForgotPasswordForm />
+  </Suspense>
+);
 
 export default ForgotPasswordPage;

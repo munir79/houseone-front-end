@@ -48,7 +48,7 @@ const VehiclesEditor = ({ vehicles, onChange, kind, garages = [], showStatus = f
           </div>
           <div className="flex flex-wrap gap-x-5">
             <Checkbox id={`vehicleCovered-${index}`} label="ঢাকা আছে (কাভার্ড)" checked={vehicle.covered} disabled={vehicle.type === "covered_van"} onChange={(e) => update(vehicle.key, "covered", e.target.checked)} />
-            {showStatus && <Checkbox id={`vehicleRepair-${index}`} label="এখন মেরামতে" checked={vehicle.status === "repair"} onChange={(e) => update(vehicle.key, "status", e.target.checked ? "repair" : "active")} />}
+            {showStatus && <Checkbox id={`vehicleRepair-${index}`} label="এখন বন্ধ" checked={vehicle.status === "repair"} onChange={(e) => update(vehicle.key, "status", e.target.checked ? "repair" : "active")} />}
           </div>
         </div>
       ))}

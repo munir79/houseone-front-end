@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { getErrorMessage } from "@/lib/getErrorMessage";
 import { useProviderPortal } from "@/components/provider/ProviderPortal";
+import { portalText } from "@/lib/portals/portalText";
 
 const Knob = ({ isBusy, small }) => (
   <span className={cn("relative shrink-0 rounded-full transition-colors", small ? "h-5 w-9" : "h-8 w-14", isBusy ? "bg-border" : "bg-success")} aria-hidden="true">
@@ -14,14 +15,15 @@ const Knob = ({ isBusy, small }) => (
 // এখন কাজ নিচ্ছি / ব্যস্ত — header এ ছোট, ড্যাশবোর্ডে বড়; যেকোনো পাতা থেকে এক চাপে
 const BusyToggle = ({ isBusy, compact = false }) => {
   const portal = useProviderPortal();
+  const text = portalText(portal.lang);
   const [setBusy, { isLoading }] = portal.useSetBusy();
 
   const handleClick = async () => {
     try {
       await setBusy(!isBusy).unwrap();
-      toast.success(isBusy ? "এখন কাজ নিচ্ছেন — খোঁজায় উপরে দেখাবে" : "এখন ব্যস্ত — খোঁজায় নিচে দেখাবে");
+      toast.success(isBusy ? text.nowFree : text.nowBusy);
     } catch (err) {
-      toast.error(getErrorMessage(err, "বদলানো যায়নি।"));
+      toast.error(getErrorMessage(err, text.notChanged));
     }
   };
 
@@ -40,7 +42,7 @@ const BusyToggle = ({ isBusy, compact = false }) => {
         )}
       >
         <Knob isBusy={isBusy} small />
-        <span className="whitespace-nowrap">{isBusy ? "ব্যস্ত" : "কাজ নিচ্ছি"}</span>
+        <span className="whitespace-nowrap">{isBusy ? text.busy : text.free}</span>
       </button>
     );
   }
@@ -54,8 +56,8 @@ const BusyToggle = ({ isBusy, compact = false }) => {
       className={cn("flex w-full items-center justify-between gap-4 rounded-2xl border-2 p-4 text-left transition-colors disabled:opacity-70", isBusy ? "border-warning bg-warning-soft" : "border-success bg-success-soft")}
     >
       <span className="min-w-0">
-        <span className={cn("block text-lg font-bold", isBusy ? "text-warning-foreground" : "text-success-foreground")}>{isBusy ? "এখন ব্যস্ত" : "এখন কাজ নিচ্ছি"}</span>
-        <span className="block text-sm text-muted">{isBusy ? "খোঁজায় নিচে \"এখন ব্যস্ত\" লেখা দেখাবে। চাপলে আবার কাজ নেবেন।" : "খোঁজায় উপরে দেখাচ্ছে। ব্যস্ত হলে চাপুন।"}</span>
+        <span className={cn("block text-lg font-bold", isBusy ? "text-warning-foreground" : "text-success-foreground")}>{isBusy ? text.busyTitle : text.freeTitleLong}</span>
+        <span className="block text-sm text-muted">{isBusy ? text.busyHint : text.freeHint}</span>
       </span>
       <Knob isBusy={isBusy} />
     </button>

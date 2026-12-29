@@ -14,6 +14,8 @@ export const bookingApi = apiSlice.injectEndpoints({
     createBooking: builder.mutation({ query: (body) => ({ url: BOOKING, method: "POST", body }), invalidatesTags: ["Booking"] }),
     askBidQuestion: builder.mutation({ query: ({ code, bidId, text }) => ({ url: `${BOOKING}/${code}/bids/${bidId}/question`, method: "POST", body: { text } }), invalidatesTags: (result, error, { code }) => [{ type: "Booking", id: code }] }),
     chooseBid: builder.mutation({ query: ({ code, bidId }) => ({ url: `${BOOKING}/${code}/bids/${bidId}/choose`, method: "POST" }), invalidatesTags: ["Booking"] }),
+    // সরাসরি অনুরোধ — সবার কাছে পাঠানো
+    openBookingToAll: builder.mutation({ query: (code) => ({ url: `${BOOKING}/${code}/open-to-all`, method: "POST" }), invalidatesTags: ["Booking"] }),
     cancelBooking: builder.mutation({ query: (code) => ({ url: `${BOOKING}/${code}/cancel`, method: "POST" }), invalidatesTags: ["Booking"] }),
     // পাকা হওয়ার পরে
     changeMind: builder.mutation({ query: (code) => ({ url: `${BOOKING}/${code}/change-mind`, method: "POST" }), invalidatesTags: ["Booking"] }),
@@ -24,4 +26,4 @@ export const bookingApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useRequestEmailCodeMutation, useVerifyEmailCodeMutation, useGetMyBookingsQuery, useGetMyBookingQuery, useCreateBookingMutation, useAskBidQuestionMutation, useChooseBidMutation, useCancelBookingMutation, useChangeMindMutation, useCancelBookedMutation, useAskDateChangeMutation, useReportVendorNoShowMutation, useRateBookingMutation } = bookingApi;
+export const { useRequestEmailCodeMutation, useVerifyEmailCodeMutation, useGetMyBookingsQuery, useGetMyBookingQuery, useCreateBookingMutation, useAskBidQuestionMutation, useChooseBidMutation, useCancelBookingMutation, useOpenBookingToAllMutation, useChangeMindMutation, useCancelBookedMutation, useAskDateChangeMutation, useReportVendorNoShowMutation, useRateBookingMutation } = bookingApi;

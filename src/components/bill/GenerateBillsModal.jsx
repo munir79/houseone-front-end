@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import OutsidePlanBadge from "@/components/billing/OutsidePlanBadge";
 import { toast } from "sonner";
 import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
@@ -27,7 +29,8 @@ const GenerateBillsModal = ({ month, propertyId, tenancyId, onClose }) => {
   const [generateBills, { isLoading: isSaving }] = useGenerateBillsMutation();
 
   const rows = data?.data?.rows || [];
-  const inputOf = (row) => ({ include: true, electricity: "", extraName: "", extraAmount: "", advance: String(row.suggestedAdvance || ""), ...inputs[row.tenancyId] });
+  // package এর বাইরের ফ্ল্যাট — বাছা যায় না, শুরুতেই বাদ
+  const inputOf = (row) => ({ include: !row.outsidePlan, electricity: "", extraName: "", extraAmount: "", advance: String(row.suggestedAdvance || ""), ...inputs[row.tenancyId] });
   const change = (row, update) => setInputs((prev) => ({ ...prev, [row.tenancyId]: { ...inputOf(row), ...update } }));
 
   const rowTotal = (row) => {
@@ -35,7 +38,7 @@ const GenerateBillsModal = ({ month, propertyId, tenancyId, onClose }) => {
     return sumLines(row.lines) + Number(input.electricity || 0) + Number(input.extraAmount || 0) - Number(input.advance || 0);
   };
 
-  const chosen = rows.filter((row) => inputOf(row).include);
+  const chosen = rows.filter((row) => !row.outsidePlan && inputOf(row).include);
 
   const handleCreate = async () => {
     const missing = chosen.find((row) => inputOf(row).extraAmount !== "" && !inputOf(row).extraName.trim());
@@ -83,12 +86,25 @@ const GenerateBillsModal = ({ month, propertyId, tenancyId, onClose }) => {
                     label={row.isShop ? row.businessName || row.tenantName : row.tenantName}
                     description={row.isShop ? `${row.unitName} দোকান · ${row.tenantName}` : `${row.unitName}, ${row.propertyName}`}
                     checked={input.include}
+                    disabled={row.outsidePlan}
                     onChange={(e) => change(row, { include: e.target.checked })}
                   />
                   <p data-preview-total className="shrink-0 pt-2 text-base font-bold tabular-nums">
                     {formatMoney(rowTotal(row))}
                   </p>
                 </div>
+
+                {row.outsidePlan && (
+                  <p data-outside-row className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                    <OutsidePlanBadge />
+                    <span>
+                      New bills need Pro.{" "}
+                      <Link href="/plan" className="font-semibold text-primary hover:underline">
+                        See plans
+                      </Link>
+                    </span>
+                  </p>
+                )}
 
                 {input.include && (
                   <>

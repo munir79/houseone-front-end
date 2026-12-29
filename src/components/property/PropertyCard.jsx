@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Building2, MapPin } from "lucide-react";
+import OutsidePlanBadge from "@/components/billing/OutsidePlanBadge";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import { cloudinaryLoader } from "@/lib/cloudinaryLoader";
@@ -17,8 +18,8 @@ const Metric = ({ value, label }) => (
 // "পুরো বাড়ি · ২০টি ইউনিট" বা "এই বিল্ডিংয়ে আমার ১টি"
 const kindText = ({ kind, unitCount }) => (kind === "market" ? `মার্কেট · ${toBanglaNumber(unitCount)}টি দোকান` : kind === "flats" ? `এই বিল্ডিংয়ে আমার ${toBanglaNumber(unitCount)}টি` : "পুরো বাড়ি");
 
-// note — অংশীদারি সম্পদের পাতায় "আপনি মূল মালিক", অপেক্ষায় থাকা দাওয়াত ইত্যাদি
-const PropertyCard = ({ property, note }) => {
+// note — অংশীদারি সম্পদের পাতায় "আপনি মূল মালিক", অপেক্ষায় থাকা দাওয়াত ইত্যাদি; isOutside — package এর বাইরে
+const PropertyCard = ({ property, note, isOutside = false }) => {
   const { unitCount, vacantCount } = property;
 
   return (
@@ -60,6 +61,7 @@ const PropertyCard = ({ property, note }) => {
               {property.area}, {property.city}
             </span>
           </p>
+          {isOutside && <OutsidePlanBadge className="mt-1.5" />}
           {note}
         </div>
 

@@ -20,11 +20,12 @@ export const WRONG_PORTALS = {
   WRONG_PORTAL_ENGINEER: { text: "এটা ইঞ্জিনিয়ার ও নির্মাণের account।", link: "/engineer/login", action: "নির্মাণ portal-এ login করুন" },
   WRONG_PORTAL_CUSTOMER: { text: "এটা গ্রাহকের account — password লাগে না।", link: "/booking/login", action: "ইমেইলে কোড নিয়ে login করুন" },
 };
+// ইঞ্জিনিয়ারের login পাতা English — একই বার্তা English এ
+export const WRONG_PORTALS_EN = {
+  WRONG_PORTAL_OWNER: { text: "This is a property owner account.", link: "/login?as=owner", action: "Go to the main login" },
+  WRONG_PORTAL_MISTRI: { text: "This is a mistri account.", link: "/mistri/login", action: "Log in to the mistri portal" },
+  WRONG_PORTAL_VEHICLE: { text: "This is a vehicle owner account.", link: "/vehicle/login", action: "Log in to the vehicle portal" },
+  WRONG_PORTAL_ENGINEER: { text: "This is a construction account.", link: "/engineer/login", action: "Log in here" },
+  WRONG_PORTAL_CUSTOMER: { text: "This is a customer account — no password needed.", link: "/booking/login", action: "Log in with an email code" },
+};
 
-// public menu — To-Let আর তিন ধরনের খোঁজা, প্রতিটা আলাদা পাতা
-export const FIND_LINKS = [
-  { label: "To-Let", href: "/to-let" },
-  { label: "মিস্ত্রি খুঁজুন", href: "/find-mistri" },
-  { label: "পিকআপ ও ট্রাক ভাড়া", href: "/find-vehicle" },
-  { label: "ইঞ্জিনিয়ার ও নির্মাণ", href: "/find-engineer" },
-];

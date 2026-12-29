@@ -24,6 +24,10 @@
 
   /* Surface */
   --color-background: #f4f7f5;
+  /* সেবাদাতার portal এর পাতা আর drawer — একটু গাঢ়, যাতে সাদা কার্ড আলাদা ফোটে */
+  --color-canvas: #e9f0ec;
+  /* input এর ধার — সাধারণ ধারের চেয়ে একটু স্পষ্ট */
+  --color-input: #c6d4cc;
   --color-surface: #ffffff;
   --color-border: #dfe8e3;
 
@@ -47,12 +51,30 @@
   --color-violet: #7c5cfc;
 
   --shadow-card: 0 1px 2px rgb(10 40 30 / 0.05), 0 6px 18px rgb(10 40 30 / 0.05);
+  --shadow-input: 0 1px 2px rgb(10 40 30 / 0.07);
 
   /* ✅ পুরো Software এর লেখার মাপ এখানে — ছোট লেখাও স্পষ্ট থাকে */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.35rem;
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.45rem;
+
+  /* home এর বিশ্বাসের সারি — ডান থেকে বাঁয়ে একটানা (তালিকা দুবার, তাই অর্ধেক সরলেই শুরুর মতো) */
+  --animate-marquee: marquee 80s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* হালকা বিন্দুর নকশা — সাদা অংশ ফাঁকা না লাগে */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(12 90 67 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* next/font এর Variable ব্যবহার করে, তাই inline */

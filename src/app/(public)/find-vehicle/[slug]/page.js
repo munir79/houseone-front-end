@@ -10,6 +10,7 @@ import { codeOfSlug, hoursText } from "@/lib/mistriOptions";
 import { vehiclePublicApi } from "@/lib/publicVehicle";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 import { reachText, vehiclePath, vehicleTypesText } from "@/lib/vehicleOptions";
+import { VERIFY_DOCS } from "@/lib/verificationDocs";
 
 const getOwner = cache(async (slug) => vehiclePublicApi.fetchOne(codeOfSlug(slug)).catch(() => null));
 
@@ -60,12 +61,18 @@ export default async function VehicleOwnerPage({ params }) {
             <Star className="h-4 w-4 text-warning" aria-hidden="true" />
             {owner.ratingCount ? `${toBanglaNumber(owner.ratingAvg.toFixed(1))} · ${toBanglaNumber(owner.ratingCount)} জনের রেটিং` : "নতুন — এখনো রেটিং নেই"}
           </p>
+          {owner.isVerified && owner.verifiedDocs?.length > 0 && (
+            <p data-verified-docs className="mt-1 flex items-center gap-1 text-xs font-semibold text-success-foreground">
+              <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              যাচাই করা: {owner.verifiedDocs.map((key) => VERIFY_DOCS.vehicle[key]?.short ?? key).join(", ")}
+            </p>
+          )}
           {owner.isBusy && <p className="mt-2 inline-block rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">এখন ব্যস্ত — ফোন করে জেনে নিন</p>}
         </div>
       </header>
 
       <div className="hidden md:block">
-        <ProviderContact kind="vehicle" code={owner.code} name={owner.name} />
+        <ProviderContact kind="vehicle" code={owner.code} name={owner.name} requestHref={owner.isFree ? `/booking/new?to=${owner.code}` : null} />
       </div>
 
       <section data-vehicle-fleet className="flex flex-col gap-2">
@@ -114,12 +121,16 @@ export default async function VehicleOwnerPage({ params }) {
         <section className="flex flex-col gap-2">
           <h2 className="text-base font-bold">কাজের ছবি</h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {owner.photos.map((url, index) => (
-              <a key={url} href={url} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-xl border border-border bg-primary-soft">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url.replace("/upload/", "/upload/c_fill,w_480,h_480,q_auto,f_auto/")} alt={`কাজের ছবি ${toBanglaNumber(index + 1)}`} loading="lazy" className="h-full w-full object-cover" />
-              </a>
-            ))}
+            {owner.photos.map((url, index) => {
+              const caption = owner.photoCaptions?.[index] ?? "";
+              return (
+                <a key={url} href={url} target="_blank" rel="noreferrer" data-public-photo={index} className="relative block aspect-square overflow-hidden rounded-xl border border-border bg-primary-soft">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url.replace("/upload/", "/upload/c_fill,w_480,h_480,q_auto,f_auto/")} alt={caption || `কাজের ছবি ${toBanglaNumber(index + 1)}`} loading="lazy" className="h-full w-full object-cover" />
+                  {caption && <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 to-transparent px-2 pt-6 pb-1.5 text-xs font-medium text-white">{caption}</span>}
+                </a>
+              );
+            })}
           </div>
         </section>
       )}
@@ -130,7 +141,7 @@ export default async function VehicleOwnerPage({ params }) {
 
       {/* ফোনে পাতার নিচে লেগে থাকে — footer এ পৌঁছালে সরে যায় */}
       <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-        <ProviderContact kind="vehicle" code={owner.code} name={owner.name} />
+        <ProviderContact kind="vehicle" code={owner.code} name={owner.name} requestHref={owner.isFree ? `/booking/new?to=${owner.code}` : null} />
       </div>
     </div>
   );

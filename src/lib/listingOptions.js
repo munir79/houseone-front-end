@@ -41,6 +41,8 @@ export const LISTING_STATUS = {
   Paused: { label: "বন্ধ রাখা", variant: "warning" },
   Expired: { label: "মেয়াদ শেষ", variant: "danger" },
   Closed: { label: "বন্ধ", variant: "info" },
+  // Grihox সরিয়েছে — রিপোর্ট বা দলের সিদ্ধান্তে
+  Removed: { label: "Grihox সরিয়েছে", variant: "danger" },
 };
 
 export const CLOSED_REASONS = { Rented: "ভাড়া হয়ে গেছে", Removed: "ফ্ল্যাট মোছা হয়েছে", NoRent: "ভাড়া লেখা নেই", Owner: "আপনি বন্ধ করেছেন" };

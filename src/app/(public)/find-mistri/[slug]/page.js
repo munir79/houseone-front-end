@@ -9,6 +9,7 @@ import { formatMoney } from "@/lib/formatMoney";
 import { codeOfSlug, hoursText, mistriPath, workNames } from "@/lib/mistriOptions";
 import { fetchMistri } from "@/lib/publicMistri";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
+import { VERIFY_DOCS } from "@/lib/verificationDocs";
 
 const getMistri = cache(async (slug) => fetchMistri(codeOfSlug(slug)).catch(() => null));
 
@@ -53,12 +54,18 @@ export default async function MistriPage({ params }) {
             <Star className="h-4 w-4 text-warning" aria-hidden="true" />
             {mistri.ratingCount ? `${toBanglaNumber(mistri.ratingAvg.toFixed(1))} · ${toBanglaNumber(mistri.ratingCount)} জনের রেটিং` : "নতুন — এখনো রেটিং নেই"}
           </p>
+          {mistri.isVerified && mistri.verifiedDocs?.length > 0 && (
+            <p data-verified-docs className="mt-1 flex items-center gap-1 text-xs font-semibold text-success-foreground">
+              <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              যাচাই করা: {mistri.verifiedDocs.map((key) => VERIFY_DOCS.mistri[key]?.short ?? key).join(", ")}
+            </p>
+          )}
           {mistri.isBusy && <p className="mt-2 inline-block rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">এখন ব্যস্ত — ফোন করে জেনে নিন</p>}
         </div>
       </header>
 
       <div className="hidden md:block">
-        <ProviderContact code={mistri.code} name={mistri.name} />
+        <ProviderContact code={mistri.code} name={mistri.name} requestHref={mistri.isFree ? `/booking/mistri/new?to=${mistri.code}` : null} />
       </div>
 
       <ul className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4">
@@ -82,12 +89,18 @@ export default async function MistriPage({ params }) {
         <section className="flex flex-col gap-2">
           <h2 className="text-base font-bold">কাজের ছবি</h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {mistri.photos.map((url, index) => (
-              <a key={url} href={url} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-xl border border-border bg-primary-soft">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url.replace("/upload/", "/upload/c_fill,w_480,h_480,q_auto,f_auto/")} alt={`কাজের ছবি ${toBanglaNumber(index + 1)}`} loading="lazy" className="h-full w-full object-cover" />
-              </a>
-            ))}
+            {mistri.photos.map((url, index) => {
+              const caption = mistri.photoCaptions?.[index] ?? "";
+              const work = mistri.photoWorkTypes?.[index] ?? "";
+              return (
+                <a key={url} href={url} target="_blank" rel="noreferrer" data-public-photo={index} className="relative block aspect-square overflow-hidden rounded-xl border border-border bg-primary-soft">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url.replace("/upload/", "/upload/c_fill,w_480,h_480,q_auto,f_auto/")} alt={caption || `কাজের ছবি ${toBanglaNumber(index + 1)}`} loading="lazy" className="h-full w-full object-cover" />
+                  {work && <span className="absolute top-1.5 left-1.5 rounded-md bg-surface/90 px-1.5 py-0.5 text-[11px] font-semibold text-primary shadow-card">{work}</span>}
+                  {caption && <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 to-transparent px-2 pt-6 pb-1.5 text-xs font-medium text-white">{caption}</span>}
+                </a>
+              );
+            })}
           </div>
         </section>
       )}
@@ -98,7 +111,7 @@ export default async function MistriPage({ params }) {
 
       {/* ফোনে পাতার নিচে লেগে থাকে — footer এ পৌঁছালে সরে যায় */}
       <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-        <ProviderContact code={mistri.code} name={mistri.name} />
+        <ProviderContact code={mistri.code} name={mistri.name} requestHref={mistri.isFree ? `/booking/mistri/new?to=${mistri.code}` : null} />
       </div>
     </div>
   );

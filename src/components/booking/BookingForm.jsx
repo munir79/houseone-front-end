@@ -86,7 +86,8 @@ const EndFields = ({ prefix, value, onChange }) => {
 };
 
 // শিফটিং বুক করুন — চার ধাপ; login না থাকলে শেষে ইমেইল কোড, তারপর নিজে থেকে পাঠানো
-const BookingForm = () => {
+// direct — শুধু একজন গাড়িওয়ালাকে পাঠানো ({ code, name, vehicleTypes }); গাড়ির ধরন তাঁর গাড়ি থেকেই
+const BookingForm = ({ direct = null }) => {
   const router = useRouter();
   const token = useAuthToken();
   const [step, setStep] = useState(1);
@@ -147,13 +148,13 @@ const BookingForm = () => {
       return { district, areaName: areaName.trim(), address, floor: Number(floor || 0), hasLift, lat: place.lat, lng: place.lng };
     };
     try {
-      const { data } = await createBooking({ ...values, from: end("from"), to: end("to"), photos }).unwrap();
+      const { data } = await createBooking({ ...values, from: end("from"), to: end("to"), photos, ...(direct ? { directTo: direct.code, ...(direct.vehicleTypes.includes(values.vehicleType) ? {} : { vehicleType: "" }) } : {}) }).unwrap();
       try {
         sessionStorage.removeItem(DRAFT_KEY);
       } catch {
         // private window
       }
-      toast.success("অনুরোধ পাঠানো হয়েছে — কাছের গাড়িওয়ালারা দাম দেবেন");
+      toast.success(direct ? `পাঠানো হয়েছে — ${direct.name} খবর পেয়েছেন` : "অনুরোধ পাঠানো হয়েছে — কাছের গাড়িওয়ালারা দাম দেবেন");
       router.push(`/booking/${data.code}`);
     } catch (err) {
       toast.error(getErrorMessage(err, "পাঠানো যায়নি। আবার চেষ্টা করুন।"));
@@ -170,6 +171,11 @@ const BookingForm = () => {
 
   return (
     <form data-booking-form data-step={step} onSubmit={handleNext} noValidate className="flex flex-col gap-4">
+      {direct && (
+        <p data-booking-direct className="rounded-xl bg-primary-soft px-4 py-2.5 text-sm font-semibold text-primary">
+          শুধু {direct.name} এই অনুরোধ দেখবেন — অন্য কেউ নয়
+        </p>
+      )}
       <Stepper steps={STEPS} step={step} />
 
       {step === 1 && (
@@ -198,7 +204,7 @@ const BookingForm = () => {
       {step === 3 && (
         <Panel title="কত মাল?" hint="যত পরিষ্কার লিখবেন, দাম তত ঠিক আসবে।">
           <Choice name="size" options={BOOKING_SIZES} value={values.size} onChange={(size) => set({ size })} />
-          <Select id="bookingVehicle" label="কোন গাড়ি" options={[{ value: "", label: "জানি না — গাড়িওয়ালা বলবেন" }, ...VEHICLE_TYPES.map(({ key, name }) => ({ value: key, label: name }))]} value={values.vehicleType} onChange={(e) => set({ vehicleType: e.target.value })} />
+          <Select id="bookingVehicle" label="কোন গাড়ি" options={[{ value: "", label: "জানি না — গাড়িওয়ালা বলবেন" }, ...VEHICLE_TYPES.filter(({ key }) => !direct || direct.vehicleTypes.includes(key)).map(({ key, name }) => ({ value: key, label: name }))]} value={values.vehicleType} onChange={(e) => set({ vehicleType: e.target.value })} />
           <div className="flex flex-col gap-1">
             <Checkbox id="labourLoad" label="তোলার জায়গায় লেবার লাগবে" checked={values.labourLoad} onChange={(e) => set({ labourLoad: e.target.checked })} />
             <Checkbox id="labourUnload" label="নামানোর জায়গায় লেবার লাগবে" checked={values.labourUnload} onChange={(e) => set({ labourUnload: e.target.checked })} />

@@ -16,10 +16,10 @@ const Input = ({ id, label, error, suffix, compact = false, className, ...props 
 
       <div
         className={cn(
-          "flex min-h-11 items-center gap-2 rounded-xl border bg-surface px-3 transition-colors",
+          "flex min-h-11 items-center gap-2 rounded-md border bg-surface px-3 shadow-input transition-[border-color,box-shadow]",
           compact && "md:min-h-9",
-          "focus-within:ring-2 focus-within:ring-primary-soft",
-          error ? "border-danger" : "border-border focus-within:border-primary"
+          "focus-within:ring-3 focus-within:ring-primary/15",
+          error ? "border-danger" : "border-input hover:border-primary/40 focus-within:border-primary"
         )}
       >
         {/* ✅ text-base (16px) — এর কম হলে iPhone এ Input এ চাপলে Page Zoom হয়ে যায় */}

@@ -33,7 +33,7 @@ const Modal = ({ title, onClose, children, size = "md" }) => {
         aria-labelledby={titleId}
         className={cn(
           "relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-surface shadow-lg md:rounded-2xl",
-          size === "lg" ? "md:max-w-2xl" : "md:max-w-lg"
+          size === "xl" ? "md:max-w-5xl" : size === "lg" ? "md:max-w-2xl" : "md:max-w-lg"
         )}
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2">

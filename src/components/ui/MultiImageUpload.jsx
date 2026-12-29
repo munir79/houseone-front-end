@@ -16,7 +16,9 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
  * photos এর প্রথম ছবিটাই Cover
  * onChange এ useState এর Setter দিতে হবে, কারণ আপলোডের মাঝে তালিকা বদলাতে পারে
  */
-const MultiImageUpload = ({ target, photos, onChange, onBusyChange, max = MAX_PHOTOS, hasCover = true }) => {
+// lang "en" — ইঞ্জিনিয়ারের portal এ English লেখা
+const MultiImageUpload = ({ target, photos, onChange, onBusyChange, max = MAX_PHOTOS, hasCover = true, lang }) => {
+  const isEn = lang === "en";
   const inputRef = useRef(null);
   const [isUploading, setIsUploading] = useState(false);
   const [getSignature] = useGetUploadSignatureMutation();
@@ -34,10 +36,10 @@ const MultiImageUpload = ({ target, photos, onChange, onBusyChange, max = MAX_PH
 
     const valid = chosen.filter((file) => ALLOWED_TYPES.includes(file.type) && file.size <= MAX_FILE_MB * 1024 * 1024);
     if (valid.length < chosen.length) {
-      toast.error(`শুধু ${toBanglaNumber(MAX_FILE_MB)} MB এর কম JPG, PNG বা WebP ছবি দেওয়া যাবে`);
+      toast.error(isEn ? `Only JPG, PNG or WebP images under ${MAX_FILE_MB} MB` : `শুধু ${toBanglaNumber(MAX_FILE_MB)} MB এর কম JPG, PNG বা WebP ছবি দেওয়া যাবে`);
     }
     if (valid.length > remaining) {
-      toast.error(`সর্বোচ্চ ${toBanglaNumber(max)}টি ছবি দেওয়া যাবে`);
+      toast.error(isEn ? `You can add up to ${max} photos` : `সর্বোচ্চ ${toBanglaNumber(max)}টি ছবি দেওয়া যাবে`);
     }
 
     const files = valid.slice(0, remaining);
@@ -51,10 +53,10 @@ const MultiImageUpload = ({ target, photos, onChange, onBusyChange, max = MAX_PH
 
       onChange((prev) => [...prev, ...uploaded].slice(0, max));
       if (uploaded.length < files.length) {
-        toast.error("কিছু ছবি আপলোড হয়নি। আবার চেষ্টা করুন।");
+        toast.error(isEn ? "Some photos did not upload. Please try again." : "কিছু ছবি আপলোড হয়নি। আবার চেষ্টা করুন।");
       }
     } catch (err) {
-      toast.error(getErrorMessage(err, "ছবি আপলোড হয়নি। আবার চেষ্টা করুন।"));
+      toast.error(getErrorMessage(err, isEn ? "Photo upload failed. Please try again." : "ছবি আপলোড হয়নি। আবার চেষ্টা করুন।"));
     } finally {
       setBusy(false);
     }
@@ -115,13 +117,13 @@ const MultiImageUpload = ({ target, photos, onChange, onBusyChange, max = MAX_PH
             className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-muted transition-colors hover:bg-background disabled:opacity-60"
           >
             {isUploading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <ImagePlus className="h-5 w-5" aria-hidden="true" />}
-            <span className="text-xs">{isUploading ? "আপলোড হচ্ছে" : "ছবি যোগ"}</span>
+            <span className="text-xs">{isEn ? (isUploading ? "Uploading" : "Add photo") : isUploading ? "আপলোড হচ্ছে" : "ছবি যোগ"}</span>
           </button>
         )}
       </div>
 
       <p className="text-xs text-muted">
-        সর্বোচ্চ {toBanglaNumber(max)}টি ছবি।{hasCover && " তারা চিহ্নে চাপলে সেই ছবিটি Cover হবে, Cover ছবিই তালিকায় দেখাবে।"}
+        {isEn ? `Up to ${max} photos.` : `সর্বোচ্চ ${toBanglaNumber(max)}টি ছবি।`}{hasCover && (isEn ? " Tap the star to make a photo the cover — the cover shows in lists." : " তারা চিহ্নে চাপলে সেই ছবিটি Cover হবে, Cover ছবিই তালিকায় দেখাবে।")}
       </p>
     </div>
   );

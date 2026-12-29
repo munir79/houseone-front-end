@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { LogOut, WifiOff } from "lucide-react";
+import ProviderBadges from "@/components/provider/ProviderBadges";
 import ProviderBottomNav from "@/components/provider/ProviderBottomNav";
 import { ProviderPortalProvider } from "@/components/provider/ProviderPortal";
 import ProviderSidebar from "@/components/provider/ProviderSidebar";
@@ -19,7 +20,9 @@ import { clearAuth, getToken } from "@/lib/authStorage";
 import { cn } from "@/lib/cn";
 import { getErrorMessage } from "@/lib/getErrorMessage";
 import { isNavActive } from "@/lib/navigation";
+import { rememberOwnCode } from "@/lib/ownProfile";
 import { HOME_OF } from "@/lib/portals";
+import { portalText } from "@/lib/portals/portalText";
 import { apiSlice } from "@/redux/api/apiSlice";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 import SocketProvider from "@/socket/SocketProvider";
@@ -40,23 +43,33 @@ export const PortalBadge = ({ portal }) => {
 const ProviderShell = ({ portal, children }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const text = portalText(portal.lang);
   const dispatch = useDispatch();
   const token = useAuthToken();
   const { data: account, error, refetch } = useGetMyProfileQuery(undefined, { skip: !token });
   const isOwnType = account?.data?.accountType === portal.accountType;
   const { data: mine, isLoading: isProfileLoading, isFetching } = portal.useProfile(undefined, { skip: !isOwnType });
   const profile = mine?.data;
+  // নিজের public পাতা দেখলে গোনা না হয়
+  useEffect(() => {
+    if (profile?.code) rememberOwnCode(profile.code);
+  }, [profile?.code]);
   const isSetup = pathname === `${portal.base}/setup`;
   const { isCollapsed, toggleSidebar } = useSidebarCollapsed();
   // সেভের পরে নতুন তথ্য আসার আগে পুরনো "প্রোফাইল নেই" দেখে setup এ ফেরত পাঠায় না
   const needsSetup = isOwnType && !isProfileLoading && !isFetching && mine && !profile;
+  // menu এর লাল সংখ্যা — প্রোফাইল থাকলে; প্রতি ২ মিনিটে আর নোটিশ এলে নতুন করে
+  const { data: badgeData, refetch: refetchBadges } = portal.useBadges(undefined, { skip: !profile, pollingInterval: 120000 });
+  const badges = badgeData?.data;
   // কার কোন menu — গাড়িওয়ালা কোম্পানির ম্যানেজার মালিকের সব পাতা দেখেন না
   const shown = useMemo(() => {
-    if (!profile || !portal.navFor) return portal;
+    const withBadges = { ...portal, badges: badges ?? {} };
+    if (!profile || !portal.navFor) return withBadges;
     const nav = portal.navFor(profile);
-    return { ...portal, nav, bottomNav: portal.bottomNav.filter((item) => nav.includes(item)) };
-  }, [portal, profile]);
-  const isBlocked = Boolean(profile) && shown.nav !== portal.nav && portal.nav.some((item) => !shown.nav.includes(item) && isNavActive(pathname, item));
+    return { ...withBadges, nav, bottomNav: portal.bottomNav.filter((item) => nav.includes(item)) };
+  }, [portal, profile, badges]);
+  // menu এ নেই এমন পাতা — href ধরে মেলানো (🔒 লাগানো menu নতুন object হলেও পাতা খোলে)
+  const isBlocked = Boolean(profile) && shown.nav !== portal.nav && portal.nav.some((item) => !shown.nav.some(({ href }) => href === item.href) && isNavActive(pathname, item));
 
   useEffect(() => {
     if (!getToken()) router.replace(`${portal.base}/login`);
@@ -84,7 +97,7 @@ const ProviderShell = ({ portal, children }) => {
   if (error && !account) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
-        <EmptyState icon={WifiOff} title="Account আনা যায়নি" description={getErrorMessage(error)} action={<Button onClick={refetch}>আবার চেষ্টা করুন</Button>} />
+        <EmptyState icon={WifiOff} title={text.accountError} description={getErrorMessage(error)} action={<Button onClick={refetch}>{text.retry}</Button>} />
       </div>
     );
   }
@@ -102,7 +115,7 @@ const ProviderShell = ({ portal, children }) => {
   if (isSetup) {
     return (
       <ProviderPortalProvider portal={portal}>
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-canvas">
           <header className="sticky top-0 z-30 border-b border-border bg-surface">
             <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
               <Link href={portal.base} className="flex items-center gap-2" aria-label={`Grihox ${portal.label}`}>
@@ -111,7 +124,7 @@ const ProviderShell = ({ portal, children }) => {
               </Link>
               <Button size="sm" variant="ghost" onClick={handleLogout} aria-label="Logout">
                 <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">বের হন</span>
+                <span className="hidden sm:inline">{text.logout}</span>
               </Button>
             </div>
           </header>
@@ -125,7 +138,8 @@ const ProviderShell = ({ portal, children }) => {
   return (
     <ProviderPortalProvider portal={shown}>
       <SocketProvider token={token}>
-        <div className="min-h-screen bg-background">
+        <ProviderBadges portal={shown} refetch={refetchBadges} />
+        <div className="min-h-screen bg-canvas">
           <ProviderSidebar isCollapsed={isCollapsed} />
           <div className={cn("pb-22 transition-[padding] duration-200 md:pb-6", isCollapsed ? "md:pl-20" : "md:pl-68")}>
             <ProviderTopbar profile={profile} account={account.data} onLogout={handleLogout} isCollapsed={isCollapsed} onToggleSidebar={toggleSidebar} />

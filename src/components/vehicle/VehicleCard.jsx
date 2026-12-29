@@ -52,7 +52,7 @@ const VehicleCard = ({ owner }) => (
       <span>{owner.startingPrice !== null && owner.startingPrice !== undefined ? `${formatMoney(owner.startingPrice)} থেকে` : "দাম ফোনে জানাবেন"}</span>
       {owner.isBusy && <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">এখন ব্যস্ত</span>}
     </div>
-    <ProviderContact kind="vehicle" code={owner.code} name={owner.name} compact />
+    <ProviderContact kind="vehicle" code={owner.code} name={owner.name} compact requestHref={owner.plan === "free" ? `/booking/new?to=${owner.code}` : null} />
   </article>
 );
 

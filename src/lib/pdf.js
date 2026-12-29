@@ -72,3 +72,34 @@ export const sendPdfOnWhatsApp = async ({ node, fileName, text, phone }) => {
   URL.revokeObjectURL(url);
   window.open(`https://wa.me/88${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 };
+
+// ============================================================
+// কয়েক পাতার PDF — প্রতিটা node ঠিক একটা A4 পাতা (৭৯৪×১১২৩px), কিনারা ছাড়া; brochure এর জন্য
+// পাতা কেটে ভাগ হয় না, তাই লেখা বা ছবি দুই পাতায় ভাঙে না
+// ============================================================
+export const A4_PX = { width: 794, height: 1123 };
+
+const capturePage = async (node, toJpeg) => {
+  const holder = document.createElement("div");
+  holder.style.cssText = `position:fixed;left:-10000px;top:0;width:${A4_PX.width}px;height:${A4_PX.height}px`;
+  const clone = node.cloneNode(true);
+  holder.appendChild(clone);
+  document.body.appendChild(holder);
+  try {
+    return await toJpeg(clone, { quality: 0.86, pixelRatio: 2, width: A4_PX.width, height: A4_PX.height, backgroundColor: "#ffffff" });
+  } finally {
+    holder.remove();
+  }
+};
+
+export const downloadPagesPdf = async (nodes, fileName) => {
+  const [{ toJpeg }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+  const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  const width = pdf.internal.pageSize.getWidth();
+  const height = pdf.internal.pageSize.getHeight();
+  for (const [index, node] of nodes.entries()) {
+    if (index > 0) pdf.addPage();
+    pdf.addImage(await capturePage(node, toJpeg), "JPEG", 0, 0, width, height);
+  }
+  pdf.save(fileName);
+};

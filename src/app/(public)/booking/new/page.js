@@ -2,6 +2,7 @@ import Image from "next/image";
 import { BadgePercent, ClipboardEdit, Handshake, ListChecks } from "lucide-react";
 import BookingForm from "@/components/booking/BookingForm";
 import { VEHICLE_HERO_IMAGE } from "@/lib/vehicleOptions";
+import { vehiclePublicApi } from "@/lib/publicVehicle";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 
 const STEPS = [
@@ -13,7 +14,11 @@ const STEPS = [
 export const metadata = { title: "শিফটিং বুক করুন — দাম নিন · Grihox", alternates: { canonical: "/booking/new" } };
 
 // শিফটিং বুক করুন — একবার লিখুন, কাছের গাড়িওয়ালারা দাম দেবেন; ফর্ম hero র উপরে উঠে বসে, ফোনেও প্রথম পর্দায় দেখা যায়
-export default function NewBookingPage() {
+// ?to=গাড়িওয়ালার code — Free গাড়িওয়ালাকে "অনুরোধ পাঠান"; শুধু তিনি দেখেন, তাঁর গাড়ির ধরন থেকে
+export default async function NewBookingPage({ searchParams }) {
+  const params = await searchParams;
+  const target = typeof params.to === "string" && /^[a-z0-9]{6}$/.test(params.to) ? await vehiclePublicApi.fetchOne(params.to).catch(() => null) : null;
+  const direct = target ? { code: target.code, name: target.name, vehicleTypes: target.vehicleTypes ?? [] } : null;
   return (
     <>
       <section className="relative isolate overflow-hidden bg-sidebar">
@@ -25,8 +30,8 @@ export default function NewBookingPage() {
               <BadgePercent className="h-4 w-4" aria-hidden="true" />
               দাম নিন · কোনো কমিশন নেই
             </p>
-            <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-sidebar-foreground sm:text-4xl">শিফটিং বুক করুন</h1>
-            <p className="mt-2 text-sm text-sidebar-foreground/90 sm:text-base">কাছের গাড়িওয়ালারা দাম পাঠাবেন। রেটিং আর দাম দেখে একজনকে বাছুন, তারপর সরাসরি কথা বলুন।</p>
+            <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-sidebar-foreground sm:text-4xl">{direct ? `${direct.name} কে অনুরোধ পাঠান` : "শিফটিং বুক করুন"}</h1>
+            <p className="mt-2 text-sm text-sidebar-foreground/90 sm:text-base">{direct ? "কী শিফট করবেন লিখুন — শুধু তিনি দেখবেন। দাম দিলে বাছতে পারবেন, তখন দুজনে নম্বর পাবেন। ৬ ঘণ্টায় দাম না এলে কাছের ৩ জন Pro দেখাব।" : "কাছের গাড়িওয়ালারা দাম পাঠাবেন। রেটিং আর দাম দেখে একজনকে বাছুন, তারপর সরাসরি কথা বলুন।"}</p>
           </div>
           <ol data-booking-steps className="flex flex-wrap gap-2">
             {STEPS.map(({ icon: Icon, label }, index) => (
@@ -42,7 +47,7 @@ export default function NewBookingPage() {
 
       <div className="relative mx-auto -mt-12 w-full max-w-4xl px-4 pb-10 md:-mt-14">
         <div className="rounded-3xl bg-background p-3 shadow-card md:p-5">
-          <BookingForm />
+          <BookingForm direct={direct} />
         </div>
       </div>
     </>

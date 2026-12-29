@@ -20,10 +20,10 @@ const Select = ({ id, label, error, options, placeholder, compact = false, class
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         className={cn(
-          "min-h-11 w-full rounded-xl border bg-surface px-3 text-base text-foreground transition-colors outline-none",
-          "focus:ring-2 focus:ring-primary-soft",
+          "min-h-11 w-full rounded-md border bg-surface px-3 text-base text-foreground shadow-input transition-[border-color,box-shadow] outline-none",
+          "focus:ring-3 focus:ring-primary/15",
           compact && "md:min-h-9 md:text-sm",
-          error ? "border-danger" : "border-border focus:border-primary"
+          error ? "border-danger" : "border-input hover:border-primary/40 focus:border-primary"
         )}
         {...props}
       >

@@ -5,6 +5,7 @@ import { ArrowLeft, BadgeCheck, CalendarDays, Clock, Layers, Lightbulb, MapPin, 
 import ProjectCard from "@/components/engineer/ProjectCard";
 import { MistriAvatar } from "@/components/mistri/MistriCard";
 import ProviderContact from "@/components/provider/ProviderContact";
+import ProjectViewTracker from "@/components/engineer/ProjectViewTracker";
 import { costText, engineerPath, projectPath, typesText, videoEmbedUrl } from "@/lib/engineerOptions";
 import { codeOfSlug } from "@/lib/mistriOptions";
 import { fetchEngineerProject } from "@/lib/publicEngineer";
@@ -157,7 +158,8 @@ export default async function EngineerProjectPage({ params }) {
             <span className="block text-xs text-muted">{typesText(provider.types)}</span>
           </span>
         </Link>
-        <ProviderContact kind="engineer" code={provider.code} name={provider.name} message={`আসসালামু আলাইকুম, Grihox এ আপনার "${project.title}" কাজটা দেখলাম।`} />
+        <ProjectViewTracker code={provider.code} project={project.code} />
+        <ProviderContact kind="engineer" code={provider.code} name={provider.name} source="project" project={project.code} message={`আসসালামু আলাইকুম, Grihox এ আপনার "${project.title}" কাজটা দেখলাম।`} />
       </section>
 
       {others.length > 0 && (

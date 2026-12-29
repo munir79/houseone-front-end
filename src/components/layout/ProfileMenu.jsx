@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Home, KeyRound, Landmark, LogOut, Settings, Store } from "lucide-react";
+import { BadgeDollarSign, Check, ChevronDown, Crown, Home, KeyRound, Landmark, LifeBuoy, LogOut, Settings, Store } from "lucide-react";
 import { toast } from "sonner";
 import PropertyFormModal from "@/components/property/PropertyFormModal";
 import { useWorkspace } from "@/hooks/useWorkspace";
@@ -131,6 +131,19 @@ const ProfileMenu = ({ user, onLogout }) => {
           <Link href="/settings" onClick={() => setIsOpen(false)} className={itemClass}>
             <Settings className="h-4 w-4" aria-hidden="true" />
             Settings
+          </Link>
+          {/* ফোনে sidebar এর card দেখা যায় না — এখান থেকেও */}
+          <Link href="/my-sales" data-menu-sales onClick={() => setIsOpen(false)} className={itemClass}>
+            <BadgeDollarSign className="h-4 w-4" aria-hidden="true" />
+            Buy & Sell
+          </Link>
+          <Link href="/plan" data-menu-plan onClick={() => setIsOpen(false)} className={itemClass}>
+            <Crown className="h-4 w-4" aria-hidden="true" />
+            My Plan
+          </Link>
+          <Link href="/support" data-menu-support onClick={() => setIsOpen(false)} className={itemClass}>
+            <LifeBuoy className="h-4 w-4" aria-hidden="true" />
+            Help & Support
           </Link>
           <Link href="/access" data-family-access onClick={() => setIsOpen(false)} className={itemClass}>
             <KeyRound className="h-4 w-4" aria-hidden="true" />

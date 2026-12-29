@@ -86,7 +86,8 @@ const WorkChoice = ({ workTypes, value, onChange }) => {
 };
 
 // মিস্ত্রি ডাকুন — তিন ধাপ; login না থাকলে শেষে ইমেইল কোড, তারপর নিজে থেকে পাঠানো
-const JobPostForm = ({ workTypes }) => {
+// direct — শুধু একজন মিস্ত্রিকে পাঠানো ({ code, name }); তাঁর কাজের ধরনগুলোই workTypes এ আসে
+const JobPostForm = ({ workTypes, direct = null }) => {
   const router = useRouter();
   const token = useAuthToken();
   const [step, setStep] = useState(1);
@@ -146,13 +147,13 @@ const JobPostForm = ({ workTypes }) => {
   const submit = async () => {
     const { place, ...rest } = values;
     try {
-      const { data } = await createPost({ ...rest, areaName: values.areaName.trim(), contactPhone: values.contactPhone.replace(/[\s-]/g, ""), lat: place.lat, lng: place.lng, photos, ...(values.when === "date" ? {} : { day: undefined }) }).unwrap();
+      const { data } = await createPost({ ...rest, areaName: values.areaName.trim(), contactPhone: values.contactPhone.replace(/[\s-]/g, ""), lat: place.lat, lng: place.lng, photos, ...(values.when === "date" ? {} : { day: undefined }), ...(direct ? { directTo: direct.code } : {}) }).unwrap();
       try {
         sessionStorage.removeItem(DRAFT_KEY);
       } catch {
         // private window
       }
-      toast.success("পোস্ট হয়েছে — কাছের মিস্ত্রিরা খবর পাচ্ছেন");
+      toast.success(direct ? `পাঠানো হয়েছে — ${direct.name} খবর পেয়েছেন` : "পোস্ট হয়েছে — কাছের মিস্ত্রিরা খবর পাচ্ছেন");
       router.push(jobPath(data.code));
     } catch (err) {
       toast.error(getErrorMessage(err, "পাঠানো যায়নি। আবার চেষ্টা করুন।"));
@@ -169,6 +170,11 @@ const JobPostForm = ({ workTypes }) => {
 
   return (
     <form data-job-form data-step={step} onSubmit={handleNext} noValidate className="flex flex-col gap-4">
+      {direct && (
+        <p data-job-direct className="rounded-xl bg-primary-soft px-4 py-2.5 text-sm font-semibold text-primary">
+          শুধু {direct.name} এই কাজ দেখবেন — অন্য কেউ নয়
+        </p>
+      )}
       <Stepper steps={STEPS} step={step} />
 
       {step === 1 && (

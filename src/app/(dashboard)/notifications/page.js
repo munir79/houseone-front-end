@@ -12,6 +12,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import { bdDateInput } from "@/lib/bdTime";
 import { cn } from "@/lib/cn";
 import { formatTimeAgo } from "@/lib/formatTimeAgo";
+import { useOptionalProviderPortal } from "@/components/provider/ProviderPortal";
 import { notificationLink } from "@/lib/notificationLink";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
 import {
@@ -23,22 +24,29 @@ import {
 
 const PAGE_SIZE = 20;
 const MAX_SIZE = 100;
-const FILTERS = { all: "সব", unread: "না পড়া" };
+// ইঞ্জিনিয়ারের portal এ English
+const TEXT = {
+  bn: { filters: { all: "সব", unread: "না পড়া" }, groups: ["আজ", "গতকাল", "এই সপ্তাহ", "আগে"], unread: (count) => `${toBanglaNumber(count)}টি পড়া হয়নি`, allRead: "সব পড়া হয়েছে" },
+  en: { filters: { all: "All", unread: "Unread" }, groups: ["Today", "Yesterday", "This week", "Earlier"], unread: (count) => `${count} unread`, allRead: "All caught up", empty: "New updates show here and in the bell.", more: "Load more" },
+};
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // আজ · গতকাল · এই সপ্তাহ · আগে — বাংলাদেশের তারিখ ধরে
-const groupOf = (createdAt) => {
+const groupOf = (createdAt, names) => {
   const today = new Date(`${bdDateInput()}T00:00:00Z`);
   const day = new Date(`${bdDateInput(createdAt)}T00:00:00Z`);
   const daysAgo = Math.round((today - day) / DAY_MS);
-  if (daysAgo <= 0) return "আজ";
-  if (daysAgo === 1) return "গতকাল";
-  return daysAgo < 7 ? "এই সপ্তাহ" : "আগে";
+  if (daysAgo <= 0) return names[0];
+  if (daysAgo === 1) return names[1];
+  return daysAgo < 7 ? names[2] : names[3];
 };
 
 // সব নোটিফিকেশন — চাপলে পড়া হয়, সেই কাজের পাতায় যায়
 const NotificationsPage = () => {
   const router = useRouter();
+  const isEn = useOptionalProviderPortal()?.lang === "en";
+  const text = isEn ? TEXT.en : TEXT.bn;
+  const FILTERS = text.filters;
   const [filter, setFilter] = useState("all");
   const [limit, setLimit] = useState(PAGE_SIZE);
 
@@ -51,7 +59,7 @@ const NotificationsPage = () => {
   const total = data?.data?.meta?.total || 0;
   const unreadCount = data?.data?.unreadCount || 0;
   const groups = notifications.reduce((all, notification) => {
-    const name = groupOf(notification.createdAt);
+    const name = groupOf(notification.createdAt, text.groups);
     const group = all.find((item) => item.name === name);
     if (group) group.items.push(notification);
     else all.push({ name, items: [notification] });
@@ -68,11 +76,11 @@ const NotificationsPage = () => {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Notifications"
-        description={unreadCount > 0 ? `${toBanglaNumber(unreadCount)}টি পড়া হয়নি` : "সব পড়া হয়েছে"}
+        description={unreadCount > 0 ? text.unread(unreadCount) : text.allRead}
         action={
           unreadCount > 0 && (
             <Button variant="outline" size="sm" isLoading={isMarking} onClick={() => markAllAsRead()}>
-              সব পড়া হয়েছে
+              {text.allRead}
             </Button>
           )
         }
@@ -97,7 +105,7 @@ const NotificationsPage = () => {
             <Skeleton className="h-14 w-full" />
           </div>
         ) : notifications.length === 0 ? (
-          <EmptyState icon={BellOff} title={filter === "unread" ? "সব পড়া হয়েছে" : "No notifications"} description="নতুন কিছু হলে এখানে আর bell-এ দেখাবে।" />
+          <EmptyState icon={BellOff} title={filter === "unread" ? text.allRead : "No notifications"} description={isEn ? TEXT.en.empty : "নতুন কিছু হলে এখানে আর bell-এ দেখাবে।"} />
         ) : (
           <div className={cn("transition-opacity", isFetching && "opacity-60")}>
             {groups.map((group) => (
@@ -137,7 +145,7 @@ const NotificationsPage = () => {
         {notifications.length < total && limit < MAX_SIZE && (
           <div className="border-t border-border p-3 text-center">
             <Button variant="ghost" size="sm" isLoading={isFetching} onClick={() => setLimit(Math.min(MAX_SIZE, limit + PAGE_SIZE))}>
-              আরও দেখুন
+              {isEn ? TEXT.en.more : "আরও দেখুন"}
             </Button>
           </div>
         )}

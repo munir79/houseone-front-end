@@ -117,6 +117,9 @@ const ReportModal = ({ api, code, onClose }) => {
 };
 
 // সেবাদাতার public পাতার নিচে — দেখা গোনা, রেটিং চাওয়া, রিভিউ, রিপোর্ট
+// রিভিউর নিচে কার জবাব
+const REPLY_LABEL = { mistri: "মিস্ত্রির জবাব", vehicle: "গাড়িওয়ালার জবাব", engineer: "ইঞ্জিনিয়ারের জবাব" };
+
 // kind — "mistri" বা "vehicle"; who — "এই মিস্ত্রিকে" / "এই গাড়িওয়ালাকে"
 const ProviderFeedback = ({ kind = "mistri", code, name, ratingAvg, ratingCount, who = "এই মিস্ত্রিকে" }) => {
   const api = PROVIDER_PUBLIC_APIS[kind];
@@ -180,7 +183,7 @@ const ProviderFeedback = ({ kind = "mistri", code, name, ratingAvg, ratingCount,
         ) : (
           <div className="divide-y divide-border rounded-2xl border border-border bg-surface px-4 py-4">
             {reviews.map((review) => (
-              <ReviewItem key={review._id} review={review} />
+              <ReviewItem key={review._id} review={review} replyLabel={REPLY_LABEL[kind] ?? "সেবাদাতার জবাব"} />
             ))}
           </div>
         )}

@@ -1,4 +1,4 @@
-import { BarChart3, Hand, Images, Inbox, LayoutDashboard, LifeBuoy, PhoneCall, QrCode, Settings, Star, UserRound, Wrench } from "lucide-react";
+import { BarChart3, Hand, Images, Inbox, LayoutDashboard, LifeBuoy, PhoneCall, QrCode, ScrollText, Settings, ShieldCheck, Star, UserRound, Wrench } from "lucide-react";
 import { mistriPath, workNames } from "@/lib/mistriOptions";
 import {
   useFlagMistriReviewMutation,
@@ -8,22 +8,27 @@ import {
   useReplyMistriReviewMutation,
   useSaveMistriPhotosMutation,
   useSetMistriBusyMutation,
+  useGetMistriBadgesQuery,
+  useMarkMistriSeenMutation,
 } from "@/redux/features/mistri/mistriApi";
 
 // মিস্ত্রির portal — menu, ঠিকানা আর API; সাধারণ portal অংশগুলো এখান থেকে পড়ে; কাছের কাজ আগে
 const NAV = [
   { label: "ড্যাশবোর্ড", href: "/mistri", icon: LayoutDashboard, exact: true },
-  { label: "কাছের কাজ", href: "/mistri/jobs", icon: Inbox },
-  { label: "আমার সাড়া", href: "/mistri/responses", icon: Hand },
-  { label: "আমার প্রোফাইল", href: "/mistri/profile", icon: UserRound },
-  { label: "কাজের ছবি", href: "/mistri/photos", icon: Images },
-  { label: "শেয়ার ও QR", href: "/mistri/share", icon: QrCode },
-  { label: "গ্রাহকের যোগাযোগ", href: "/mistri/contacts", icon: PhoneCall },
-  { label: "রেটিং ও রিভিউ", href: "/mistri/reviews", icon: Star },
-  { label: "হিসাব", href: "/mistri/stats", icon: BarChart3 },
-  { label: "সেটিংস", href: "/mistri/settings", icon: Settings },
-  { label: "সাহায্য", href: "/mistri/help", icon: LifeBuoy, soon: true },
+  { label: "কাছের কাজ", href: "/mistri/jobs", icon: Inbox, badgeKey: "jobs", group: "work" },
+  { label: "আমার সাড়া", href: "/mistri/responses", icon: Hand, badgeKey: "responses", seenKey: "mistri_responses", group: "work" },
+  { label: "কে নম্বর নিয়েছেন", href: "/mistri/contacts", icon: PhoneCall, group: "work" },
+  { label: "আমার প্রোফাইল", href: "/mistri/profile", icon: UserRound, group: "show" },
+  { label: "কাজের ছবি", href: "/mistri/photos", icon: Images, group: "show" },
+  { label: "শেয়ার ও QR", href: "/mistri/share", icon: QrCode, group: "show", proOnly: true },
+  { label: "রেটিং ও রিভিউ", href: "/mistri/reviews", icon: Star, group: "trust", proOnly: true },
+  { label: "হিসাব", href: "/mistri/stats", icon: BarChart3, group: "trust", proOnly: true },
+  { label: "যাচাই", href: "/mistri/verification", icon: ShieldCheck, group: "account" },
+  { label: "প্ল্যান ও নিয়ম", href: "/mistri/plan", icon: ScrollText, group: "account" },
+  { label: "সেটিংস", href: "/mistri/settings", icon: Settings, group: "account" },
+  { label: "সাহায্য", href: "/mistri/help", icon: LifeBuoy, group: "account" },
 ];
+const BOTTOM = ["/mistri", "/mistri/jobs", "/mistri/responses", "/mistri/profile"];
 
 export const MISTRI_PORTAL = {
   accountType: "mistri",
@@ -32,7 +37,9 @@ export const MISTRI_PORTAL = {
   portalLabel: "মিস্ত্রি portal",
   icon: Wrench,
   nav: NAV,
-  bottomNav: NAV.slice(0, 4),
+  bottomNav: BOTTOM.map((href) => NAV.find((item) => item.href === href)),
+  // Free তে Pro পাতার পাশে 🔒
+  navFor: (profile) => NAV.map((item) => (item.proOnly && profile.plan === "free" ? { ...item, locked: true } : item)),
   shortNames: { "/mistri": "হোম", "/mistri/jobs": "কাজ", "/mistri/responses": "সাড়া", "/mistri/profile": "প্রোফাইল" },
   titles: { ...Object.fromEntries(NAV.map(({ href, label }) => [href, label])), "/mistri/notifications": "নোটিশ", "/mistri/more": "আরও" },
   publicPath: mistriPath,
@@ -40,6 +47,8 @@ export const MISTRI_PORTAL = {
   photosHint: "আগের করা কাজের পরিষ্কার ছবি দিন — কাজের আগে আর পরে হলে আরও ভালো। আপনার পাতায় গ্রাহক এগুলো দেখবেন।",
   uploadTarget: "mistri",
   useProfile: useGetMyMistriProfileQuery,
+  useBadges: useGetMistriBadgesQuery,
+  useMarkSeen: useMarkMistriSeenMutation,
   useSetBusy: useSetMistriBusyMutation,
   useSavePhotos: useSaveMistriPhotosMutation,
   useStats: useGetMistriStatsQuery,

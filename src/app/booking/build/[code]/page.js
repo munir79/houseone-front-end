@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, CheckCircle2, FolderKanban, MessageCircle, Phone, Star } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, CheckCircle2, FolderKanban, MessageCircle, Phone, Star, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { RatingCard } from "@/components/booking/BookingActions";
 import ProjectCard from "@/components/engineer/ProjectCard";
@@ -11,13 +11,13 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Skeleton from "@/components/ui/Skeleton";
-import { BUDGETS, BUILD_STATUS, START_WHEN, labelOf } from "@/lib/buildOptions";
+import { BUDGETS, BUILD_STATUS, MAX_RESPONSES, START_WHEN, labelOf } from "@/lib/buildOptions";
 import { cn } from "@/lib/cn";
 import { engineerPath, typesText } from "@/lib/engineerOptions";
 import { getErrorMessage } from "@/lib/getErrorMessage";
 import { whatsappLink } from "@/lib/mistriOptions";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
-import { useCloseBuildPostMutation, useContactBuildProviderMutation, useGetMyBuildPostQuery, useHireBuildProviderMutation, useRateBuildPostMutation } from "@/redux/features/build/buildApi";
+import { useCloseBuildPostMutation, useContactBuildProviderMutation, useGetMyBuildPostQuery, useHireBuildProviderMutation, useOpenBuildToAllMutation, useRateBuildPostMutation } from "@/redux/features/build/buildApi";
 import { useSocketEvent } from "@/socket/useSocketEvent";
 
 const run = async (work, success, fallback) => {
@@ -63,6 +63,30 @@ const ResponseCard = ({ post, response, canContact, onAction }) => {
         </div>
         {response.status === "hired" && <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success-foreground">কাজ দিয়েছেন</span>}
       </div>
+
+      {/* কেন ভালো মিল — দ্রুত সাড়া, যাচাই করা, একই ধরনের কাজ */}
+      {(response.tags?.fast || response.tags?.similar || provider.isVerified) && (
+        <p data-build-tags className="flex flex-wrap gap-1.5">
+          {response.tags?.fast && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-foreground">
+              <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+              দ্রুত সাড়া দিয়েছেন
+            </span>
+          )}
+          {provider.isVerified && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2 py-0.5 text-xs font-semibold text-success-foreground">
+              <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              কাগজ যাচাই করা
+            </span>
+          )}
+          {response.tags?.similar && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+              একই ধরনের কাজ দেখিয়েছেন
+            </span>
+          )}
+        </p>
+      )}
 
       {response.note && <p className="rounded-xl bg-background px-3 py-2 text-sm wrap-break-word">&ldquo;{response.note}&rdquo;</p>}
 
@@ -121,6 +145,7 @@ const BuildPostPage = ({ params }) => {
   const [contact, { isLoading: isContacting }] = useContactBuildProviderMutation();
   const [hire, { isLoading: isHiring }] = useHireBuildProviderMutation();
   const [close, { isLoading: isClosing }] = useCloseBuildPostMutation();
+  const [openToAll, { isLoading: isOpening }] = useOpenBuildToAllMutation();
   const [rate, { isLoading: isRating }] = useRateBuildPostMutation();
   const [confirm, setConfirm] = useState(null);
   const post = data?.data;
@@ -132,7 +157,7 @@ const BuildPostPage = ({ params }) => {
 
   const status = BUILD_STATUS[post.status] ?? BUILD_STATUS.open;
   const isOpen = post.status === "open";
-  const contactsLeft = post.maxContacts - post.contactCount;
+  const contactsLeft = post.maxContacts - (post.contactCount ?? 0);
   const hired = post.responses.find(({ status: responseStatus }) => responseStatus === "hired");
   const shown = post.status === "hired" ? post.responses.filter(({ status: responseStatus, contactedAt }) => responseStatus === "hired" || contactedAt) : post.responses;
 
@@ -169,11 +194,50 @@ const BuildPostPage = ({ params }) => {
         <p className="text-sm wrap-break-word whitespace-pre-wrap">{post.description}</p>
       </Card>
 
-      {isOpen && (
+      {post.direct && isOpen && !post.direct.noReply && post.responses.length === 0 && (
+        <p data-build-direct className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
+          শুধু {post.direct.name} কে পাঠানো হয়েছে — সাড়া দিলে এখানে দেখাবে। ৬ ঘণ্টায় সাড়া না এলে আপনার জেলার ৩ জন Pro দেখাব।
+        </p>
+      )}
+
+      {post.direct?.noReply && (
+        <Card data-build-fallback className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-base font-bold">{post.direct.name} ৬ ঘণ্টায় সাড়া দেননি</h2>
+            <p className="text-sm text-muted">আপনার জেলার এই Pro প্রতিষ্ঠানগুলোর কাজ দেখে সরাসরি যোগাযোগ করতে পারেন, বা প্রকল্পটা সবার কাছে পাঠান।</p>
+          </div>
+          {post.direct.suggestions.length > 0 && (
+            <ul className="flex flex-col divide-y divide-border">
+              {post.direct.suggestions.map((provider) => (
+                <li key={provider.code} data-suggested-pro={provider.code} className="flex items-center gap-3 py-2.5">
+                  <MistriAvatar photo={provider.photo} name={provider.name} size="h-10 w-10 text-sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold">{provider.name}</p>
+                    <p className="text-xs text-muted">
+                      {provider.ratingCount ? `★ ${toBanglaNumber(provider.ratingAvg.toFixed(1))} · ` : ""}
+                      {toBanglaNumber(provider.projectCount)}টা কাজ
+                    </p>
+                  </div>
+                  <Link href={engineerPath(provider)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    কাজ দেখুন ও ফোন
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button data-build-open-all variant="secondary" disabled={isOpening} onClick={() => run(() => openToAll(code).unwrap(), "সবার কাছে পাঠানো হয়েছে — মিলে যাওয়া প্রতিষ্ঠানেরা খবর পাচ্ছেন", "হয়নি।")}>
+            <Building2 className="h-4 w-4" aria-hidden="true" />
+            সবার কাছে পাঠান
+          </Button>
+        </Card>
+      )}
+
+      {isOpen && !(post.direct && post.responses.length === 0) && (
         <p data-build-hint className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
           {post.responses.length
-            ? `${toBanglaNumber(post.responses.length)} জন আগ্রহী। তাঁদের আগের কাজ দেখে যোগাযোগ করুন — আরও ${toBanglaNumber(contactsLeft)} জনের সাথে পারবেন।`
-            : "মিলে যাওয়া ইঞ্জিনিয়ার ও প্রতিষ্ঠানেরা খবর পেয়েছেন — কেউ সাড়া দিলে এখানে দেখাবে, ইমেইলেও জানাব। পোস্ট ৩০ দিন খোলা থাকবে।"}
+            ? `${toBanglaNumber(post.responses.length)} জন আগ্রহী (সর্বোচ্চ ${toBanglaNumber(MAX_RESPONSES)} জন) — সবচেয়ে ভালো মিল আগে সাজানো। আগের কাজ দেখে যোগাযোগ করুন — আরও ${toBanglaNumber(contactsLeft)} জনের সাথে পারবেন।`
+            : `মিলে যাওয়া সব ইঞ্জিনিয়ার ও প্রতিষ্ঠান সাথে সাথে খবর পেয়েছেন — প্রথম ${toBanglaNumber(MAX_RESPONSES)} জন সাড়া দিতে পারবেন। কেউ সাড়া দিলে এখানে দেখাবে, ইমেইলেও জানাব। পোস্ট ৩০ দিন খোলা থাকবে।`}
         </p>
       )}
 

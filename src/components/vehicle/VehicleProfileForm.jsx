@@ -114,8 +114,9 @@ const VehiclePreview = ({ values, photo, vehicles, garages }) => {
   );
 };
 
-// গাড়িওয়ালার প্রোফাইল — setup এ তিন ধাপে আবশ্যিক ঘর, পরে প্রোফাইল পাতায় পুরোটা
-const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
+// গাড়িওয়ালার প্রোফাইল — setup এ তিন ধাপে আবশ্যিক ঘর; প্রোফাইল পাতায় দুই tab: section "profile" (তথ্য, ছবি, সময়, দাম) বা "area" (গ্যারেজ, গন্তব্য)
+// গাড়ি প্রোফাইল পাতার আলাদা tab এ (একটা একটা করে) — তাই এখানে শুধু setup এ
+const VehicleProfileForm = ({ profile, account, isSetup = false, section = "profile", onSaved }) => {
   const [step, setStep] = useState(1);
   const [values, setValues] = useState(() => initialOf(profile, account));
   const [garages, setGarages] = useState(() => garagesOf(profile));
@@ -176,9 +177,8 @@ const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
         services: values.services,
         garages: garages.map(({ _id, district, place, areaName, reachKm }) => ({ _id, district, areaName, lat: place.lat, lng: place.lng, reachKm })),
         destination: { mode: values.destMode, districts: values.destDistricts },
-        vehicles: vehicles.map(({ _id, type, tons, covered, regNo, status, driverName, driverPhone, garage }) => ({ _id, type, tons: tons === "" ? null : Number(tons), covered, regNo, status, driverName, driverPhone, garage: garage || null })),
         ...(isSetup
-          ? {}
+          ? { vehicles: vehicles.map(({ _id, type, tons, covered, regNo, status, driverName, driverPhone, garage }) => ({ _id, type, tons: tons === "" ? null : Number(tons), covered, regNo, status, driverName, driverPhone, garage: garage || null })) }
           : {
               photo: photo[0] ?? null,
               startingPrice: values.startingPrice === "" ? null : Number(values.startingPrice),
@@ -204,7 +204,9 @@ const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
     if (validate(isSetup ? step : undefined)) save();
   };
 
-  const shows = (part) => !isSetup || step === part;
+  // setup এ ধাপ ধরে; প্রোফাইল পাতায় tab ধরে (গাড়ির ধাপ শুধু setup এ)
+  const shows = (part) => (isSetup ? step === part : (part === 1 && section === "profile") || (part === 3 && section === "area"));
+  const showsExtra = !isSetup && section === "profile";
   const preview = <VehiclePreview values={values} photo={photo[0]?.url} vehicles={vehicles} garages={garages} />;
 
   return (
@@ -246,7 +248,7 @@ const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
         )}
 
         {shows(2) && (
-          <Panel title="আপনার গাড়ি" hint={isCompany ? "সব গাড়ি যোগ করুন — মেরামতে থাকলে চিহ্ন দিন, খোঁজায় গোনা হবে না।" : "আপনার গাড়ি — একাধিক থাকলে সব যোগ করুন।"}>
+          <Panel title="আপনার গাড়ি" hint={isCompany ? "সব গাড়ি যোগ করুন — কোনোটা এখন বন্ধ থাকলে চিহ্ন দিন, খোঁজায় গোনা হবে না।" : "আপনার গাড়ি — একাধিক থাকলে সব যোগ করুন।"}>
             <VehiclesEditor vehicles={vehicles} onChange={setVehicles} kind={values.kind} garages={garagesOf(profile).filter(({ _id }) => _id)} showStatus={!isSetup} error={errors.vehicles} />
           </Panel>
         )}
@@ -282,7 +284,7 @@ const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
           </>
         )}
 
-        {!isSetup && (
+        {showsExtra && (
           <>
             <Panel title={isCompany ? "লোগো" : "আপনার ছবি"} hint="ছবি থাকলে গ্রাহক বেশি বিশ্বাস করেন।">
               <MultiImageUpload target="vehicle" photos={photo} onChange={setPhoto} onBusyChange={setIsUploading} max={1} hasCover={false} />
@@ -346,7 +348,7 @@ const VehicleProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
             ) : isSetup ? (
               "প্রোফাইল চালু করুন"
             ) : (
-              "Save"
+              "সেভ করুন"
             )}
           </Button>
         </div>

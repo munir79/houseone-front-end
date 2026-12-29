@@ -1,54 +1,20 @@
 import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import { APP_NAME } from "@/lib/brand";
-
-const columns = [
-  {
-    title: "খুঁজুন",
-    links: [
-      { label: "To-Let", href: "/to-let" },
-      { label: "মিস্ত্রি খুঁজুন", href: "/find-mistri" },
-      { label: "পিকআপ ও ট্রাক ভাড়া", href: "/find-vehicle" },
-      { label: "ইঞ্জিনিয়ার ও নির্মাণ", href: "/find-engineer" },
-    ],
-  },
-  {
-    title: "যোগ দিন",
-    links: [
-      { label: "বাড়ি, মার্কেট বা সমিতি", href: "/register?as=owner" },
-      { label: "মিস্ত্রি হিসেবে", href: "/mistri/join" },
-      { label: "পিকআপ ও ট্রাকের মালিক", href: "/vehicle/join" },
-      { label: "ইঞ্জিনিয়ার ও নির্মাণ", href: "/engineer/join" },
-    ],
-  },
-  {
-    title: "Product",
-    links: [
-      { label: "Features", href: "/#features" },
-      { label: "How it works", href: "/#how-it-works" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { label: "Sign In", href: "/login" },
-      { label: "Create Account", href: "/register" },
-    ],
-  },
-];
+import { FOOTER_COLUMNS } from "@/lib/publicNav";
 
 const PublicFooter = () => {
   return (
     <footer className="bg-linear-to-b from-sidebar to-sidebar-end text-sidebar-foreground">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-4 md:px-6 lg:grid-cols-6">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-4 md:px-6 lg:grid-cols-7">
         <div className="sm:col-span-2 md:col-span-4 lg:col-span-2">
           <Logo showTagline light />
           <p className="mt-4 max-w-sm text-sm text-sidebar-foreground/70">
-            Simple house, tenant and rent management for landlords in Bangladesh.
+            Rent, sell and manage property in Bangladesh — and find trusted mistri, vehicles and builders near you.
           </p>
         </div>
 
-        {columns.map(({ title, links }) => (
+        {FOOTER_COLUMNS.map(({ title, links }) => (
           <div key={title}>
             <h3 className="text-sm font-semibold">{title}</h3>
             <ul className="mt-3 flex flex-col gap-2">

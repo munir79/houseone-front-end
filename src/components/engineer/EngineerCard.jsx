@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck, Building2, FolderKanban, HardHat, MapPin, Star } from "lucide-react";
 import { MistriAvatar } from "@/components/mistri/MistriCard";
+import CompareButton from "@/components/compare/CompareButton";
 import ProviderContact from "@/components/provider/ProviderContact";
 import { areaText, engineerPath } from "@/lib/engineerOptions";
 import { toBanglaNumber } from "@/lib/toBanglaNumber";
@@ -54,7 +55,8 @@ const EngineerCard = ({ engineer }) => (
         {engineer.isBusy && <span className="rounded-full bg-warning-soft px-2 py-0.5 font-semibold text-warning-foreground">এখন ব্যস্ত</span>}
       </span>
     </Link>
-    <ProviderContact kind="engineer" code={engineer.code} name={engineer.name} compact />
+    <ProviderContact kind="engineer" code={engineer.code} name={engineer.name} compact source="search" requestHref={engineer.plan === "free" ? `/booking/build/new?to=${engineer.code}` : null} />
+    <CompareButton kind="engineer" item={{ code: engineer.code, name: engineer.name, photo: engineer.photo, groups: engineer.types.map(({ key }) => key) }} />
   </article>
 );
 

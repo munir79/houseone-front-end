@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cloudinaryLoader } from "@/lib/cloudinaryLoader";
@@ -9,6 +9,8 @@ const lightboxButton = "flex h-11 w-11 items-center justify-center rounded-full 
 
 const PhotoGallery = ({ photos, alt }) => {
   const [openIndex, setOpenIndex] = useState(null);
+  // ফোনে আঙুল টেনে আগের / পরের ছবি
+  const touchStart = useRef(null);
 
   const close = useCallback(() => setOpenIndex(null), []);
   const step = useCallback(
@@ -76,7 +78,17 @@ const PhotoGallery = ({ photos, alt }) => {
             </button>
           </div>
 
-          <div className="relative min-h-0 flex-1">
+          <div
+            className="relative min-h-0 flex-1 touch-pan-y"
+            onTouchStart={(event) => {
+              touchStart.current = event.touches[0].clientX;
+            }}
+            onTouchEnd={(event) => {
+              const distance = event.changedTouches[0].clientX - (touchStart.current ?? event.changedTouches[0].clientX);
+              if (photos.length > 1 && Math.abs(distance) > 50) step(distance < 0 ? 1 : -1);
+              touchStart.current = null;
+            }}
+          >
             <Image
               key={photos[openIndex].publicId}
               loader={cloudinaryLoader}

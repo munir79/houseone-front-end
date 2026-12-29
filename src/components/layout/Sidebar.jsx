@@ -3,14 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Building2, Headset } from "lucide-react";
+import { ArrowLeft, Building2, Crown, Headset, Lock } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+import NavBadge, { badgeLabel } from "@/components/provider/NavBadge";
 import { cn } from "@/lib/cn";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { useGetMyBillingQuery } from "@/redux/features/billing/billingApi";
 import { dashboardItem, hasMembersOf, isNavActive, isSharedProperty, outsideNav, propertyNav, propertyPath, samityNav } from "@/lib/navigation";
 
 // মিস্ত্রির sidebar ও একই ঘর ব্যবহার করে
-export const NavItem = ({ label, href, icon: Icon, soon, isActive, isCollapsed }) => {
+// badge — লাল সংখ্যা (সেবাদাতার portal এ নতুন কাজ বা খবর)
+// lang — সেবাদাতার portal এর ভাষা ("en" হলে English সংখ্যা); locked — Free package এ বন্ধ পাতা (চাপা যায়, ভিতরে upgrade)
+export const NavItem = ({ label, href, icon: Icon, soon, isActive, isCollapsed, badge = 0, lang, locked = false }) => {
   const classes = cn(
     "flex min-h-11 items-center gap-2.5 rounded-xl text-sm font-semibold text-sidebar-foreground",
     isCollapsed ? "justify-center" : "px-2.5"
@@ -40,8 +44,8 @@ export const NavItem = ({ label, href, icon: Icon, soon, isActive, isCollapsed }
   return (
     <Link
       href={href}
-      title={isCollapsed ? label : undefined}
-      aria-label={isCollapsed ? label : undefined}
+      title={isCollapsed ? badgeLabel(label, badge, lang) : undefined}
+      aria-label={isCollapsed || badge ? badgeLabel(label, badge, lang) : undefined}
       aria-current={isActive ? "page" : undefined}
       className={cn(
         classes,
@@ -49,11 +53,40 @@ export const NavItem = ({ label, href, icon: Icon, soon, isActive, isCollapsed }
         isActive ? "bg-linear-to-r from-sidebar-accent/30 to-sidebar-accent/10 ring-1 ring-sidebar-accent/50" : "hover:bg-sidebar-foreground/10"
       )}
     >
-      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      {!isCollapsed && label}
+      <span className="relative shrink-0">
+        <Icon className="h-5 w-5" aria-hidden="true" />
+        {isCollapsed && <NavBadge count={badge} dot lang={lang} className="absolute -top-1 -right-1" />}
+      </span>
+      {!isCollapsed && (
+        <>
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+          {locked && <Lock data-nav-locked className="h-3.5 w-3.5 shrink-0 text-sidebar-foreground/60" aria-label="Pro" />}
+          <NavBadge count={badge} lang={lang} />
+        </>
+      )}
     </Link>
   );
 };
+
+// ভেতরে submenu থাকা menu (কেনা-বেচা) — ছোট sidebar এ শুধু মূল menu
+const NavGroup = ({ item, pathname, isCollapsed }) => (
+  <div data-nav-group={item.href}>
+    <NavItem {...item} isActive={isNavActive(pathname, item)} isCollapsed={isCollapsed} />
+    {!isCollapsed && (
+      <div className="mt-0.5 ml-5 flex flex-col gap-0.5 border-l border-sidebar-foreground/15 pl-2">
+        {item.children.map((child) => {
+          const isActive = isNavActive(pathname, child);
+          return (
+            <Link key={child.href} href={child.href} aria-current={isActive ? "page" : undefined} className={cn("flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm font-medium text-sidebar-foreground/85 transition-colors hover:bg-sidebar-foreground/10", isActive && "bg-sidebar-foreground/10 font-semibold text-sidebar-foreground")}>
+              <child.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{child.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    )}
+  </div>
+);
 
 // একটা সম্পদের ভেতরে — কোন সম্পদ, আর অন্যটায় সরাসরি যাওয়া
 const WorkspaceHeader = ({ property, houses, isSingle, isCollapsed, world }) => {
@@ -96,10 +129,23 @@ const WorkspaceHeader = ({ property, houses, isSingle, isCollapsed, world }) => 
   );
 };
 
+// sidebar এর ছোট লেখা — এখনকার জগতের (বাড়ি বা মার্কেট) package আর কত দিন বাকি
+const PLAN_NAMES = { trial: "Free Trial", free: "Free", pro: "Pro" };
+const usePlanLine = (world) => {
+  const { data } = useGetMyBillingQuery();
+  const billing = data?.data;
+  if (!billing?.live) return "Every feature is free for now.";
+  const view = billing.products.find(({ product }) => product === (world === "market" ? "market" : "house"));
+  if (!view) return "See your plan and payments.";
+  if (view.plan === "free") return "Free plan · upgrade for more";
+  return `${PLAN_NAMES[view.plan]}${view.daysLeft !== null && view.daysLeft !== undefined ? ` · ${view.daysLeft} days left` : ""}`;
+};
+
 const Sidebar = ({ isCollapsed }) => {
   const pathname = usePathname();
   const { workspaceId, property, houses, me, isSingle, hasShared, hasGranted, world, samityId } = useWorkspace();
   const home = dashboardItem(world);
+  const planLine = usePlanLine(world);
   const items = samityId
     ? samityNav(samityId)
     : workspaceId
@@ -107,7 +153,7 @@ const Sidebar = ({ isCollapsed }) => {
     : outsideNav({ world, hasShared, hasGranted });
 
   const renderItems = (list) =>
-    list.map((item) => <NavItem key={item.href} {...item} isActive={isNavActive(pathname, item)} isCollapsed={isCollapsed} />);
+    list.map((item) => (item.children ? <NavGroup key={item.href} item={item} pathname={pathname} isCollapsed={isCollapsed} /> : <NavItem key={item.href} {...item} isActive={isNavActive(pathname, item)} isCollapsed={isCollapsed} />));
 
   return (
     <aside
@@ -116,7 +162,7 @@ const Sidebar = ({ isCollapsed }) => {
         isCollapsed ? "w-20" : "w-68"
       )}
     >
-      <Image src="/images/dashboard/sidenavbar.jpg" alt="" fill sizes="900px" className="-z-20 object-cover object-[72%_100%]" />
+      <Image src="/images/dashboard/sidenavbar.jpg" alt="" fill sizes="900px" loading="eager" className="-z-20 object-cover object-[72%_100%]" />
       <div className="absolute inset-0 -z-10 bg-linear-to-b from-sidebar via-sidebar/80 to-sidebar/10" />
 
       <Link href={home.href} aria-label="Go to dashboard" className={cn("w-fit pt-2 pb-1", isCollapsed ? "self-center" : "px-2")}>
@@ -139,21 +185,24 @@ const Sidebar = ({ isCollapsed }) => {
 
       {!isCollapsed && (
         <>
-          <div className="hidden rounded-2xl border border-sidebar-foreground/15 bg-sidebar/70 p-3.5 backdrop-blur-sm [@media(min-height:760px)]:block">
-            <p className="text-base font-bold text-sidebar-foreground">Grow Your Rental Business</p>
-            <p className="mt-0.5 text-sm text-sidebar-foreground/85">Unlock unlimited features for your properties.</p>
-            <p className="mt-2.5 rounded-xl bg-linear-to-r from-accent to-accent-strong px-3 py-2 text-center text-sm font-bold text-accent-foreground">
-              Plans Coming Soon
+          <Link href="/plan" data-sidebar-plan className="hidden rounded-2xl border border-sidebar-foreground/15 bg-sidebar/70 p-3.5 backdrop-blur-sm hover:bg-sidebar/90 [@media(min-height:760px)]:block">
+            <p className="flex items-center gap-2 text-base font-bold text-sidebar-foreground">
+              <Crown className="h-4 w-4 text-sidebar-accent" aria-hidden="true" />
+              My Plan
             </p>
-          </div>
+            <p data-sidebar-plan-text className="mt-0.5 text-sm text-sidebar-foreground/85">
+              {planLine}
+            </p>
+            <p className="mt-2.5 rounded-xl bg-linear-to-r from-accent to-accent-strong px-3 py-2 text-center text-sm font-bold text-accent-foreground">See my plan</p>
+          </Link>
 
-          <div className="hidden items-center gap-3 rounded-2xl bg-sidebar/70 p-3 backdrop-blur-sm [@media(min-height:900px)]:flex">
+          <Link href="/support" data-sidebar-help className="hidden items-center gap-3 rounded-2xl bg-sidebar/70 p-3 backdrop-blur-sm hover:bg-sidebar/90 [@media(min-height:900px)]:flex">
             <Headset className="h-6 w-6 shrink-0 text-sidebar-accent" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-sidebar-foreground">Need Help?</p>
-              <p className="text-xs text-sidebar-foreground/85">Support is coming soon.</p>
+              <p className="text-sm font-semibold text-sidebar-foreground">Need help?</p>
+              <p className="text-xs text-sidebar-foreground/85">Search answers or report a problem.</p>
             </div>
-          </div>
+          </Link>
         </>
       )}
     </aside>

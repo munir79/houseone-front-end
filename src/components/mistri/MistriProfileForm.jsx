@@ -81,7 +81,8 @@ const MistriPreview = ({ name, photo, workTypes, areas, radiusKm, visitCharge, e
 };
 
 // মিস্ত্রির প্রোফাইল — setup এ দুই ধাপে শুধু আবশ্যিক ঘর, পরে প্রোফাইল পাতায় পুরো ফর্ম
-const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
+// প্রোফাইল পাতায় দুই tab: section "profile" (তথ্য, ছবি, সময়, দাম) বা "work" (কাজের ধরন, এলাকা); setup এ ধাপ ধরে
+const MistriProfileForm = ({ profile, account, isSetup = false, onSaved, section = "profile" }) => {
   const [step, setStep] = useState(1);
   const [values, setValues] = useState(() => initialOf(profile, account));
   const [workTypes, setWorkTypes] = useState(profile?.workTypes ?? []);
@@ -168,8 +169,10 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
     if (validate(isSetup ? 2 : undefined)) save();
   };
 
-  const showAbout = !isSetup || step === 1;
-  const showAreas = !isSetup || step === 2;
+  const showAbout = isSetup ? step === 1 : section === "profile";
+  const showWork = isSetup ? step === 1 : section === "work";
+  const showAreas = isSetup ? step === 2 : section === "work";
+  const showExtra = !isSetup && section === "profile";
   const preview = (
     <MistriPreview
       name={values.name}
@@ -197,12 +200,14 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
                 <Input id="mistriWhatsapp" type="tel" inputMode="tel" label="WhatsApp (আলাদা হলে)" placeholder="না দিলে উপরের নম্বর" value={values.whatsapp} onChange={change("whatsapp")} error={errors.whatsapp} />
               </div>
             </Panel>
-
-            <Panel title="কী কাজ করেন" hint="যে কাজগুলো ভালো পারেন — ৬টা পর্যন্ত।">
-              <WorkTypePicker selected={workTypes} onChange={changeWorkTypes} />
-              {errors.workTypes && <p className="text-sm text-danger">{errors.workTypes}</p>}
-            </Panel>
           </>
+        )}
+
+        {showWork && (
+          <Panel title="কী কাজ করেন" hint="যে কাজগুলো ভালো পারেন — ৬টা পর্যন্ত।">
+            <WorkTypePicker selected={workTypes} onChange={changeWorkTypes} />
+            {errors.workTypes && <p className="text-sm text-danger">{errors.workTypes}</p>}
+          </Panel>
         )}
 
         {showAreas && (
@@ -218,7 +223,7 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
           </Panel>
         )}
 
-        {!isSetup && (
+        {showExtra && (
           <>
             <Panel title="আপনার ছবি" hint="মুখ পরিষ্কার দেখা যায় এমন ছবি — গ্রাহক বেশি বিশ্বাস করেন।">
               <MultiImageUpload target="mistri" photos={photo} onChange={setPhoto} onBusyChange={setIsUploading} max={1} hasCover={false} />
@@ -284,7 +289,7 @@ const MistriProfileForm = ({ profile, account, isSetup = false, onSaved }) => {
                 "প্রোফাইল চালু করুন"
               )
             ) : (
-              "Save"
+              "সেভ করুন"
             )}
           </Button>
         </div>
